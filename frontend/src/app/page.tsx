@@ -29,10 +29,7 @@ export default async function Home() {
       <HomeStage>
         <section className="hero">
           <div className="wrap hero-inner">
-            <div>
-              <h1>{home.headline}</h1>
-              <p className="lede">{home.lede}</p>
-            </div>
+            <h1>{home.headline}</h1>
             <svg className="mark" viewBox="0 0 200 200" aria-hidden="true">
               <g className="mark-turn">
                 <path d="M172.02 83A74 74 0 1 0 172.02 117L136.21 117A40 40 0 1 1 136.21 83Z" />
@@ -41,13 +38,17 @@ export default async function Home() {
             </svg>
             <div className="trial">
               {me ? <><h2>Welcome back, {me.name}</h2><Link href="/app" className="cta">Open Connora</Link></> : (
-                <><TrialStart /><p className="trial-free"><strong>Free access</strong> {home.free}</p></>
+                <>
+                  <h2>{home.trialTitle}</h2>
+                  <p className="trial-for">{home.trialFor}</p>
+                  <ul className="reasons">{home.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+                  <TrialStart />
+                  <p className="trial-free"><strong>Free access</strong> {home.free} <Link href="/sign-up">{home.getFree}</Link></p>
+                </>
               )}
             </div>
           </div>
         </section>
-
-        <section className="statement-band"><div className="wrap"><p className="platform-intro">{home.platform}</p></div></section>
 
         {home.points.map((p, i) => {
           const main = { label: `${i + 1} · ${p.name}`, promise: p.promise, text: p.text, cta: p.cta, signedIn };

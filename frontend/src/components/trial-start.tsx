@@ -8,16 +8,14 @@ import { START_EMAIL } from "@/lib/start-email";
 export function TrialStart() {
   const router = useRouter();
   return (
-    <form action="/sign-up" onSubmit={(e) => {
+    <form action="/sign-up" className="trial-form" onSubmit={(e) => {
       e.preventDefault();
       sessionStorage.setItem(START_EMAIL, e.currentTarget.querySelector("input")!.value);
       router.push("/sign-up");
     }}>
-      <h2><label htmlFor="start-email">{home.trialTitle}</label></h2>
-      <div className="trial-row">
-        <input id="start-email" type="email" autoComplete="email" placeholder="you@company.com" required className="input" />
-        <button className="cta">{home.trial}</button>
-      </div>
+      <label htmlFor="start-email">Email</label>
+      <input id="start-email" type="email" autoComplete="email" placeholder="you@company.com" />
+      <button className="cta start-cta">{home.trial}</button>
     </form>
   );
 }

@@ -1,12 +1,12 @@
 /** Every word on the home page. Change the marketing copy here without touching the layout. */
 export const home = {
   headline: "Connora, where work gets done, and opportunities turn into revenue.",
-  lede: "Connora is an integrated business ecosystem built for founders, business owners, account executives, sales professionals, operators, investors, freelancers, and professionals who sell to and build for businesses.",
-  trial: "Start your 14-day free trial",
-  getFree: "Get free access",
-  trialTitle: "Try Connora free for 14 days",
+  trial: "Start free trial",
+  getFree: "Join free",
+  trialTitle: "Start your 14-day free trial",
+  trialFor: "For founders, business owners, account executives, sales professionals, operators and investors.",
+  reasons: ["Meet ten new prospects a day that fit your ideal customer", "Get introduced to the people who make the decisions", "Post projects and find the talent to deliver them"],
   free: "for freelancers, independent consultants, industry experts and channel partners.",
-  platform: "At its core, Connora brings together three powerful ecosystems: project execution, monetised professional networking, and go-to-market intelligence.",
   points: [
     {
       id: "marketplace", nav: "Marketplace", name: "Project Marketplace", promise: "Where Work Gets Done", cta: "trial",

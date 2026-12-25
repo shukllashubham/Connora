@@ -8,7 +8,11 @@ import { START_EMAIL } from "@/lib/start-email";
 import { signInProblem, SocialButtons, type Provider } from "./social-buttons";
 
 /** Fills in the email that someone already typed on the home page. */
-const fromHome = (field: HTMLInputElement | null) => { if (field) field.value ||= sessionStorage.getItem(START_EMAIL) ?? ""; };
+const fromHome = (field: HTMLInputElement | null) => {
+  if (!field) return;
+  field.value ||= sessionStorage.getItem(START_EMAIL) ?? "";
+  sessionStorage.removeItem(START_EMAIL);
+};
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {

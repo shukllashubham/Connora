@@ -208,8 +208,8 @@ test("the header follows the page, and the trial starts from the home page", asy
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible(); // it closed again
   await expect(header.getByRole("link", { name: "Free trial" })).toHaveAttribute("href", "/sign-up");
   // An email typed on the home page is waiting in the form, and never shows in the address.
-  await page.getByLabel("Try Connora free for 14 days").fill(`homa-${run}@example.com`);
-  await page.getByRole("main").getByRole("button", { name: "Start your 14-day free trial" }).click();
+  await page.getByRole("main").getByLabel("Email").fill(`homa-${run}@example.com`);
+  await page.getByRole("main").getByRole("button", { name: "Start free trial" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.getByLabel("Email")).toHaveValue(`homa-${run}@example.com`);
   await page.getByLabel("Your name").fill("Homa");
