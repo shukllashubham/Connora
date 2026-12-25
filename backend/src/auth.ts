@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import mongoose from "mongoose";
-import { siteUrls } from "./config.ts";
+import { hiddenSignIn, siteUrls } from "./config.ts";
 import { emailEnabled, sendEmail } from "./email.ts";
 
 /**
@@ -25,12 +25,12 @@ export async function indexAuth() {
   ]);
 }
 
-/** Google and LinkedIn each switch on once their two keys are set. */
+/** Google and LinkedIn each switch on once their two keys are set, unless HIDDEN_SIGN_IN names them. */
 function socialProviders() {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET } = process.env;
   return {
-    ...(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET, prompt: "select_account" as const } }),
-    ...(LINKEDIN_CLIENT_ID && LINKEDIN_CLIENT_SECRET && { linkedin: { clientId: LINKEDIN_CLIENT_ID, clientSecret: LINKEDIN_CLIENT_SECRET } }),
+    ...(!hiddenSignIn("google") && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET, prompt: "select_account" as const } }),
+    ...(!hiddenSignIn("linkedin") && LINKEDIN_CLIENT_ID && LINKEDIN_CLIENT_SECRET && { linkedin: { clientId: LINKEDIN_CLIENT_ID, clientSecret: LINKEDIN_CLIENT_SECRET } }),
   };
 }
 
@@ -45,6 +45,11 @@ export const createAuth = () => betterAuth({
     minPasswordLength: 10,
     requireEmailVerification: emailEnabled(),
     revokeSessionsOnPasswordReset: true,
+    // Opening the emailed link proves the address is theirs, so nobody is asked to confirm it a second time.
+    onPasswordReset: async ({ user }) => { await mongoose.connection.collection<{ _id: string }>("user").updateOne({ _id: user.id }, { $set: { emailVerified: true } }); },
+    // The page can't say that an email is taken, so the email itself does. Without it, someone signing up again would wait for nothing.
+    onExistingUserSignUp: ({ user }) =>
+      sendEmail(user.email, "You already have a Connora account", `Someone just signed up with this email, and it already has an account.\n\nLog in here:\n${siteUrls()[0]}/sign-in\n\nForgot your password? Choose a new one:\n${siteUrls()[0]}/forgot\n\nIf this wasn't you, you can ignore this email.`),
     sendResetPassword: ({ user, url }) =>
       sendEmail(user.email, "Reset your Connora password", `Open this link to choose a new password:\n\n${url}\n\nIf you didn't ask for this, you can ignore this email.`),
   },

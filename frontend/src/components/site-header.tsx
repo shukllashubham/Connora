@@ -6,7 +6,7 @@ import { home } from "@/content/home";
 
 /** Follows the page: it highlights the section on screen and takes its colours. The links work without this too. */
 export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: React.ReactNode }) {
-  const [current, setCurrent] = useState<{ id: string; theme: string }>({ id: "", theme: "ink" });
+  const [current, setCurrent] = useState<{ id: string; theme: string }>({ id: "", theme: "white" });
   const [menu, setMenu] = useState(false);
   const root = useRef<HTMLElement>(null);
   const here = home.points.find((p) => p.id === current.id);
@@ -40,7 +40,7 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
   }, []);
 
   const action = "inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium whitespace-nowrap transition-colors sm:px-4";
-  const solid = ["ink", "blue"].includes(current.theme) ? "bg-white text-ink" : "bg-ink text-white";
+  const solid = current.theme === "ink" ? "bg-white text-ink" : "bg-ink text-white hover:bg-brand";
   return (
     <header ref={root} data-theme={current.theme} className="sticky top-0 z-10 border-b border-(--rule)"
       onKeyDown={(e) => { if (e.key === "Escape") setMenu(false); }}>
@@ -53,7 +53,7 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
             {home.points.map((p) => (
               <li key={p.id}>
                 <a href={`#${p.id}`} aria-current={p.id === current.id ? "true" : undefined} onClick={() => setMenu(false)}
-                  className="block px-5 py-4 text-lg font-semibold aria-[current]:shadow-[inset_4px_0_0_var(--mark)] lg:flex lg:h-19 lg:items-center lg:px-3 lg:py-0 lg:text-[15px] lg:font-medium lg:whitespace-nowrap lg:text-(--text) lg:hover:text-(--fg) lg:aria-[current]:text-(--fg) lg:aria-[current]:shadow-[inset_0_-4px_0_var(--mark)]">
+                  className="block px-5 py-4 text-lg font-semibold aria-[current]:shadow-[inset_4px_0_0_var(--mark)] lg:flex lg:h-19 lg:items-center lg:px-3 lg:py-0 lg:text-[15px] lg:font-medium lg:whitespace-nowrap lg:text-(--text) lg:hover:text-(--fg) lg:aria-[current]:text-(--fg) lg:aria-[current]:shadow-[inset_0_-3px_0_var(--mark)]">
                   {p.nav}
                 </a>
               </li>
@@ -64,8 +64,8 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
           <button type="button" aria-expanded={menu} aria-controls="points" onClick={() => setMenu(!menu)} className="min-h-11 px-2 font-medium lg:hidden">{menu ? "Close" : "Menu"}</button>
           {signedIn ? <Link href="/app" className={`${action} ${solid}`}>Open Connora</Link> : (
             <>
-              <Link href="/sign-in" className="flex min-h-11 items-center rounded-[10px] px-2 font-medium whitespace-nowrap sm:mr-1 sm:border sm:border-(--fg) sm:px-4">Log in</Link>
-              <a href="#trial" className={`${action} ${solid}`}>Free trial</a>
+              <Link href="/sign-in" className="flex min-h-11 items-center rounded-[10px] px-2 font-semibold whitespace-nowrap underline-offset-4 hover:underline sm:px-4">Login</Link>
+              <Link href="/sign-up" className={`${action} ${solid}`}>Free trial</Link>
             </>
           )}
         </div>

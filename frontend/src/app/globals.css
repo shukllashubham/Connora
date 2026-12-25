@@ -10,6 +10,7 @@
   --color-soft: #5a6478;
   --color-line: #e4e8ef;
   --color-wash: #f3f6f9;
+  --color-tint: #eaf0f4;
   --color-brand: #215572;
   --color-brand-deep: #173f56;
   --color-amber: #f5c76b;
@@ -23,7 +24,7 @@
   h1, h2, h3 { @apply font-display font-semibold tracking-tight text-balance; }
   button { @apply cursor-pointer; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
-  ::selection { @apply bg-amber text-ink; }
+  ::selection { @apply bg-brand text-white; }
 }
 
 @layer components {
@@ -36,41 +37,10 @@
   .prose-text { @apply max-w-[68ch] whitespace-pre-wrap wrap-anywhere; }
 }
 
-/* ---------- drawings (components/art.tsx) ---------- */
-.art { --acc: var(--color-brand); --soft: #c9d5e0; display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.art .s { stroke: var(--soft); }
-.art .a { stroke: var(--acc); }
-.art .fa { fill: var(--acc); stroke: none; }
-.art .fi { fill: currentColor; stroke: none; }
-.art .w8 { stroke-width: 8; }
-.art .w12 { stroke-width: 12; stroke-linecap: butt; }
-.art .dash { stroke-dasharray: 2 8; }
-.art .pop, .art .rise, .art .sweep { transform-box: fill-box; transform-origin: center; }
-.art .rise, .art .sweep { transform-origin: bottom; }
-.art .draw { stroke-dasharray: 1; animation: draw .7s ease-out both; }
-.art .pop { animation: pop .45s ease-out both; }
-.art .rise { animation: rise .5s ease-out both; }
-.art .sweep { transform: rotate(38deg); animation: sweep 1.6s ease-out both; }
-.art .d1 { animation-delay: .15s; } .art .d2 { animation-delay: .35s; } .art .d3 { animation-delay: .55s; }
-.art .d4 { animation-delay: .75s; } .art .d5 { animation-delay: .95s; } .art .d6 { animation-delay: 1.1s; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes pop { from { opacity: 0; transform: scale(.3); } }
-@keyframes rise { from { transform: scaleY(0); } }
-@keyframes sweep { from { transform: rotate(-322deg); } }
-
 /* ---------- themes: each section of the home page, and the header above it, share one ---------- */
-[data-theme] { --bg: #fff; --fg: var(--color-ink); --text: #3a4356; --mark: var(--color-brand); --rule: var(--color-line); --hot: #ff7a59; background: var(--bg); color: var(--text); }
-[data-theme="sky"] { --bg: #a5dbf2; --text: #1d2b3f; --mark: #174058; --rule: #7dbfdb; }
-[data-theme="ink"] { --bg: var(--color-ink); --fg: #fff; --text: #c6cfdd; --mark: #8fc3de; --rule: #2b3449; }
-[data-theme="blue"] { --bg: var(--color-brand); --fg: #fff; --text: #dbe8f0; --mark: #b9dcee; --rule: #3b6c88; }
-[data-theme="coral"] { --bg: #ff7a59; --text: #2b1a20; --mark: #4a1a10; --rule: #e0603f; }
-[data-theme="sky"] .art { --soft: #6bb3d2; }
-[data-theme="ink"] .art { --acc: #ff7a59; --soft: #3b465c; }
-[data-theme="blue"] .art { --acc: #8fc3de; --soft: #4a7a95; }
-[data-theme="coral"] .art { --acc: #fff; --soft: #d9573a; }
-:is([data-theme="ink"], [data-theme="blue"]) :focus-visible { outline-color: #8fc3de; }
-:is([data-theme="sky"], [data-theme="coral"]) :focus-visible { outline-color: var(--color-ink); }
-:is(.trial, .account) :focus-visible { outline-color: var(--color-brand); }
+[data-theme] { --bg: #fff; --fg: var(--color-ink); --text: #3a4356; --mark: var(--color-brand); --rule: var(--color-line); background: var(--bg); color: var(--text); }
+[data-theme="ink"] { --bg: var(--color-ink); --fg: #fff; --text: #c6cfdd; --mark: #fff; --rule: #2b3449; }
+[data-theme="ink"] :focus-visible { outline-color: #fff; }
 header[data-theme] { transition: background-color .35s ease, border-color .35s ease; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type ClientSession } from "mongoose";
 import { databaseName } from "./config.ts";
 
 // Every query made inside a transaction joins it without passing a session around.
@@ -17,5 +17,5 @@ export function connect(uri = process.env.MONGODB_URI) {
     .catch((e) => { ready = undefined; throw e; })); // let the next request try again
 }
 
-/** Runs several changes as one. MongoDB retries the whole function when two people touch the same record at once. */
-export const together = <T>(work: () => Promise<T>): Promise<T> => mongoose.connection.transaction(work) as Promise<T>;
+/** Runs several changes as one. Only queries that skip Mongoose need the session handed to them. MongoDB retries the whole function when two people touch the same record at once. */
+export const together = <T>(work: (session: ClientSession) => Promise<T>): Promise<T> => mongoose.connection.transaction(work) as Promise<T>;

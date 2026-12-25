@@ -12,5 +12,5 @@ export function HomeStage({ children }: { children: React.ReactNode }) {
     const stop = play(home);
     return () => { stop(); home.classList.remove("is-live"); };
   }, []);
-  return <main ref={root} className="home">{children}</main>;
+  return <main ref={root} className="home" data-theme="white">{children}</main>;
 }

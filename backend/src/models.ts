@@ -184,6 +184,15 @@ const message = new Schema({
 message.index({ kind: 1, threadId: 1, createdAt: 1 });
 export const Message = model("Message", message);
 
+/** Someone who asked for a trial or early access before the app opened. _id is the file it was saved in. */
+const trialRequest = new Schema({ _id: must, email: must, side: must, kind: one(["trial", "early access"]), askedAt: { type: Date, required: true } }, options);
+trialRequest.index({ email: 1 });
+export const TrialRequest = model("TrialRequest", trialRequest);
+
+/** Remembers when a job that runs by itself last ran. */
+const chore = new Schema({ _id: must, firstAt: when, lastAt: when }, options);
+export const Chore = model("Chore", chore);
+
 const notification = new Schema({
   _id: id, userId: must, text: must, href: must, readAt: { type: Date, default: null }, createdAt: when,
 }, options);

@@ -11,3 +11,8 @@ export const siteUrls = () => (env.VERCEL_ENV === "preview"
 
 /** Test deployments share the database server with the real site, so they keep their data apart. */
 export const databaseName = () => ({ production: "connora", preview: "connora_preview" })[env.VERCEL_ENV ?? ""];
+
+/** Keeps a sign-in button off a site whose keys are already set, for example until Google has approved the app. */
+export const hiddenSignIn = (provider: string) => (env.HIDDEN_SIGN_IN ?? "").split(",").includes(provider);
+/** The person who runs Connora. They become an admin once they log in with this confirmed email. */
+export const isAdminEmail = (user: { email: string; emailVerified: boolean }) => user.emailVerified && user.email.toLowerCase() === env.ADMIN_EMAIL?.trim().toLowerCase();

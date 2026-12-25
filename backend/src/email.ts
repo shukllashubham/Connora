@@ -17,4 +17,6 @@ export async function sendEmail(to: string, subject: string, text: string) {
     body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text }),
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}: ${await res.text()}`);
+  // Without the address, so logs hold no personal data. The id finds the email in Resend.
+  console.info(`Resend accepted "${subject}": ${((await res.json()) as { id?: string }).id}`);
 }

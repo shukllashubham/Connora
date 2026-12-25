@@ -6,24 +6,41 @@ import { isActive, MONTHLY_PRICE, rupees } from "@connora/shared";
 import { createAuth, indexAuth, type Auth } from "./auth.ts";
 import { NotFound, UserError } from "./core.ts";
 import { readAccounts } from "./csv.ts";
+import { isAdminEmail } from "./config.ts";
 import { connect } from "./db.ts";
 import * as inputs from "./inputs.ts";
-import { Notification, Profile } from "./models.ts";
+import { Chore, Notification, Profile } from "./models.ts";
 import * as charges from "./services/charges.ts";
 import * as funding from "./services/funding.ts";
 import * as home from "./services/home.ts";
 import * as intros from "./services/intros.ts";
 import * as leads from "./services/leads.ts";
 import * as messages from "./services/messages.ts";
+import * as privacy from "./services/privacy.ts";
 import * as profiles from "./services/profiles.ts";
 import * as projects from "./services/projects.ts";
+import { importRequests } from "./services/requests.ts";
 import * as research from "./services/research.ts";
 
 let auth: Auth | undefined;
 async function getAuth() {
   await connect();
-  if (!auth) { await indexAuth(); auth = createAuth(); }
+  if (!auth) { await indexAuth(); auth = createAuth(); await bringRequests(); }
   return auth;
+}
+
+/**
+ * Copies the requests collected before the app opened, on the live site only. Someone may ask while the
+ * site is being switched over, so it looks again now and then for two days. If it fails, the site works on and the next server tries again.
+ */
+async function bringRequests() {
+  if (process.env.VERCEL_ENV !== "production" || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  try {
+    const [last, now] = [await Chore.findById("import-requests").lean(), Date.now()];
+    if (last && (now - last.lastAt.getTime() < 3_600_000 || now - last.firstAt.getTime() > 2 * 86_400_000)) return;
+    console.info(`Brought across ${await importRequests()} requests from before the app opened.`);
+    await Chore.updateOne({ _id: "import-requests" }, { lastAt: new Date() }, { upsert: true, setDefaultsOnInsert: true });
+  } catch (e) { console.error("Couldn't bring across earlier requests:", e); }
 }
 
 /** Only our own frontend may say who the visitor is, because sign-in limits are counted per address. */
@@ -72,6 +89,7 @@ api.use(async (req, res, next) => {
 /* You */
 api.get("/me", async (_req, res) => {
   const { id, name, email } = res.locals.user;
+  if (isAdminEmail(res.locals.user)) await Profile.updateOne({ _id: id, isAdmin: false }, { isAdmin: true });
   const [profile, unread] = await Promise.all([Profile.findById(id).then((p) => p?.toObject() ?? null), Notification.countDocuments({ userId: id, readAt: null })]);
   res.json({ id, name, email, unread, profile } satisfies Me);
 });
@@ -180,6 +198,8 @@ for (const kind of inputs.threadKind.options) {
 api.get("/admin", route((me) => profiles.adminOverview(me)));
 api.post("/admin/investors/:id", route((me, req) => profiles.reviewInvestor(me, req.params.id, read(inputs.yesNo, req.body).approve)));
 api.post("/admin/payments", route((me, req) => profiles.recordPayment(me, read(inputs.paymentInput, req.body).email)));
+api.post("/admin/people/export", route((me, req) => privacy.exportPerson(me, read(inputs.personInput, req.body).email)));
+api.post("/admin/people/delete", route((me, req) => privacy.deletePerson(me, read(inputs.deleteInput, req.body).email)));
 api.post("/admin/disputes/:id", route((me, req) => intros.resolveDispute(me, req.params.id, read(inputs.yesNo, req.body).approve)));
 
 app.use("/api", api);

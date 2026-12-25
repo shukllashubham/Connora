@@ -4,24 +4,19 @@
  */
 export const demos = {
   marketplace: (
-    <div className="demo job" data-demo="job" data-theme="ink" role="group" aria-label="Example project">
-      <p className="note">Example project. Tick the deliverables.</p>
-      <div className="job-top">
+    <div className="demo job" data-demo="job" role="group" aria-label="Example project">
+      <div className="dial"><svg className="dial-ring" viewBox="0 0 120 120" aria-hidden="true"><circle className="track" cx="60" cy="60" r="48"/><circle className="fill" cx="60" cy="60" r="48" pathLength="100"/></svg><b id="job-count">1/4</b></div>
+      <div>
         <h3>Customer onboarding app</h3>
-        <div className="dial"><svg className="dial-ring" viewBox="0 0 120 120" aria-hidden="true"><circle className="track" cx="60" cy="60" r="48"/><circle className="fill" cx="60" cy="60" r="48" pathLength="100"/></svg><b id="job-count">1/4</b></div>
+        <p className="note">Example project. ₹1,80,000, due in 4 weeks.</p>
+        <div className="ticks-list">
+          <label><input type="checkbox" id="job-1" defaultChecked /><span>Screens and user flow</span></label>
+          <label><input type="checkbox" id="job-2" /><span>Working build</span></label>
+          <label><input type="checkbox" id="job-3" /><span>Testing and fixes</span></label>
+          <label><input type="checkbox" id="job-4" /><span>Launch and handover</span></label>
+        </div>
+        <p className="say" id="job-say" role="status">In progress</p>
       </div>
-      <dl><div><dt>Budget</dt><dd id="job-budget">₹1,80,000</dd></div><div><dt>Timeline</dt><dd id="job-time">4 weeks</dd></div></dl>
-      <div className="chips" role="group" aria-label="How the work is paid">
-        <button type="button" aria-pressed="true" data-pay="project">Project-based</button>
-        <button type="button" aria-pressed="false" data-pay="hour">Hourly</button>
-      </div>
-      <div className="ticks-list">
-        <label><input type="checkbox" id="job-1" defaultChecked /><span>Screens and user flow</span></label>
-        <label><input type="checkbox" id="job-2" /><span>Working build</span></label>
-        <label><input type="checkbox" id="job-3" /><span>Testing and fixes</span></label>
-        <label><input type="checkbox" id="job-4" /><span>Launch and handover</span></label>
-      </div>
-      <p className="say" id="job-say" role="status">In progress</p>
     </div>
   ),
   network: (
@@ -32,7 +27,6 @@ export const demos = {
         <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 32A37 37 0 1 1 18 68"/></svg>
       </div>
       <div className="link-ends"><span>Founder</span><span className="hint">Drag to introduce them</span><span>Decision-maker</span></div>
-      <ol className="stages"><li>Introduction</li><li>Meeting</li><li>Commission</li></ol>
     </div>
   ),
   independent: (
@@ -54,17 +48,16 @@ export const demos = {
   ),
   fundraising: (
     <div className="demo deck" data-demo="deck">
-      <div className="deck-top"><p className="note">You are the investor. Swipe or use the buttons.<br />These startups are invented examples.</p>
-        <div className="dial"><svg className="dial-ring" viewBox="0 0 120 120" aria-hidden="true"><circle className="track" cx="60" cy="60" r="48"/><circle className="fill" cx="60" cy="60" r="48" pathLength="100"/></svg><b id="deck-count">0</b></div></div>
+      <p className="note">You are the investor. These startups are invented examples.</p>
       <div className="cards"></div>
-      <div className="deck-actions"><button type="button" className="cta outline-cta" data-act="pass">Pass</button><button type="button" className="cta solid" data-act="connect">Connect</button></div>
+      <div className="deck-actions"><button type="button" className="cta line-cta" data-act="pass">Pass</button><button type="button" className="cta" data-act="connect">Connect</button></div>
       <p className="say" id="deck-say" role="status"></p>
     </div>
   ),
   vision: (
     <div className="demo union" data-demo="union">
       <svg viewBox="60 60 480 480" role="img" aria-label="Opportunities, talent, capital and relationships come together to create value">
-        <g style={{ "--x": -1, "--y": -1 } as React.CSSProperties}><circle cx="224" cy="224" r="128"/><text x="202" y="199">Opportunities</text></g><g style={{ "--x": 1, "--y": -1 } as React.CSSProperties}><circle cx="376" cy="224" r="128"/><text x="398" y="199">Talent</text></g><g style={{ "--x": -1, "--y": 1 } as React.CSSProperties}><circle cx="224" cy="376" r="128"/><text x="202" y="415">Capital</text></g><g style={{ "--x": 1, "--y": 1 } as React.CSSProperties}><circle cx="376" cy="376" r="128"/><text x="398" y="415">Relationships</text></g>
+        <g style={{ "--x": -1, "--y": -1 } as React.CSSProperties}><circle cx="224" cy="224" r="128"/><text x="175" y="199">Opportunities</text></g><g style={{ "--x": 1, "--y": -1 } as React.CSSProperties}><circle cx="376" cy="224" r="128"/><text x="425" y="199">Talent</text></g><g style={{ "--x": -1, "--y": 1 } as React.CSSProperties}><circle cx="224" cy="376" r="128"/><text x="175" y="415">Capital</text></g><g style={{ "--x": 1, "--y": 1 } as React.CSSProperties}><circle cx="376" cy="376" r="128"/><text x="425" y="415">Relationships</text></g>
         <g className="core"><rect x="258" y="258" width="84" height="84" rx="8"/><text x="300" y="307">Value</text></g>
       </svg>
     </div>

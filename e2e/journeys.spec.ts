@@ -169,8 +169,8 @@ test("private pages need an account, and logging in works from the home screen",
   await expect(page).toHaveURL(/\/sign-in/);
   const me = await join(browser, "Lena", "Raise money for my company");
   await me.getByRole("button", { name: "Log out" }).click();
-  await expect(me.getByRole("heading", { level: 1 })).toContainText("where business gets connected");
-  await me.getByRole("main").getByRole("button", { name: "Log in" }).click();
+  await expect(me.getByRole("heading", { level: 1 })).toHaveText("Connora, where work gets done, and opportunities turn into revenue.");
+  await me.getByRole("link", { name: "Login" }).click();
   await me.getByLabel("Email").fill(`lena-${run}@example.com`);
   await me.getByLabel("Password").fill("wrong password");
   await me.getByRole("button", { name: "Log in" }).click();
@@ -192,13 +192,13 @@ test("the header follows the page, and the trial starts from the home page", asy
   await page.goto("/");
   const header = page.locator("header").first();
   await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(5);
-  for (const [name, theme] of [["Marketplace", "white"], ["Network", "sky"], ["GTM intelligence", "blue"], ["Fundraising", "coral"], ["Vision", "ink"]] as const) {
+  for (const [name, theme] of [["Marketplace", "white"], ["Network", "white"], ["GTM intelligence", "white"], ["Fundraising", "white"], ["Vision", "white"]] as const) {
     await header.getByRole("link", { name }).click();
     await expect(header.getByRole("link", { name })).toHaveAttribute("aria-current", "true");
     await expect(header).toHaveAttribute("data-theme", theme);
   }
   await expect(page.locator("#network").getByRole("heading", { name: "Where Talent Builds Its Own Opportunities" })).toHaveCount(1);
-  await header.getByRole("link", { name: "Log in" }).click();
+  await header.getByRole("link", { name: "Login" }).click();
   await page.getByRole("link", { name: "Start your free trial" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
   await page.goto("/");
@@ -206,9 +206,13 @@ test("the header follows the page, and the trial starts from the home page", asy
   await page.getByRole("button", { name: "Menu" }).click();
   await header.getByRole("link", { name: "Fundraising" }).click();
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible(); // it closed again
-  await header.getByRole("link", { name: "Free trial" }).click();
+  await expect(header.getByRole("link", { name: "Free trial" })).toHaveAttribute("href", "/sign-up");
+  // An email typed on the home page is waiting in the form, and never shows in the address.
+  await page.getByLabel("Try Connora free for 14 days").fill(`homa-${run}@example.com`);
+  await page.getByRole("main").getByRole("button", { name: "Start your 14-day free trial" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByLabel("Email")).toHaveValue(`homa-${run}@example.com`);
   await page.getByLabel("Your name").fill("Homa");
-  await page.getByLabel("Email").fill(`homa-${run}@example.com`);
   await page.getByLabel("Password").fill("a long password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Homa" })).toBeVisible();
@@ -223,7 +227,7 @@ test("the examples on the home page work, also after coming back to it", async (
     for (const t of ["Working build", "Testing and fixes", "Launch and handover"]) await job.getByLabel(t).check();
     await expect(job.getByText("Delivered")).toBeVisible();
     await link.getByRole("slider").fill("100");
-    await expect(link.getByText("Connected")).toBeVisible();
+    await expect(link.getByText("Commission earned")).toBeVisible();
     await expect(page.locator(".week-grid button")).toHaveCount(18);
     await page.getByRole("button", { name: "Mon evening" }).click();
     await expect(page.getByText("7 sessions this week")).toBeVisible();
@@ -235,7 +239,7 @@ test("the examples on the home page work, also after coming back to it", async (
     for (const act of ["Connect", "Pass", "Connect"]) await deck.getByRole("button", { name: act }).click();
     await expect(deck.getByText("You connected with 2 founders.")).toBeVisible();
     if (visit === 1) {
-      await page.locator("header").getByRole("link", { name: "Log in" }).click();
+      await page.locator("header").getByRole("link", { name: "Login" }).click();
       await page.getByRole("link", { name: "Connora" }).first().click();
       await expect(job).toBeVisible();
     }
@@ -246,7 +250,7 @@ test("the examples on the home page work, also after coming back to it", async (
 test("Google and LinkedIn are one click away on every login and sign-up form", async ({ page }) => {
   const opened: URL[] = [];
   await page.route(/accounts\.google\.com|www\.linkedin\.com/, (route) => { opened.push(new URL(route.request().url())); return route.fulfill({ body: "provider" }); });
-  for (const [path, name, id] of [["/", "Google", "google"], ["/sign-in", "LinkedIn", "linkedin"], ["/sign-up", "Google", "google"]] as const) {
+  for (const [path, name, id] of [["/sign-in", "LinkedIn", "linkedin"], ["/sign-up", "Google", "google"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: /Continue with/ })).toHaveCount(2);
     await page.getByRole("button", { name: `Continue with ${name}` }).click();

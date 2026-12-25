@@ -1,7 +1,7 @@
 import { nextPaidUntil, trialEnd } from "@connora/shared";
 import { after, changed, notify, requireAdmin, UserError } from "../core.ts";
 import type { InvestorInput, ProfileInput } from "../inputs.ts";
-import { Charge, Intro, Job, Profile, Project } from "../models.ts";
+import { Charge, Intro, Job, Profile, Project, TrialRequest } from "../models.ts";
 
 type Account = { id: string; name: string; email: string; createdAt: Date };
 
@@ -51,15 +51,17 @@ export async function publicProfile(id: string) {
 
 export async function adminOverview(me: string) {
   await requireAdmin(me);
-  const [investors, disputes, members, projects, meetings, fees] = await Promise.all([
+  const [investors, disputes, members, projects, meetings, fees, requests] = await Promise.all([
     Profile.find({ investorStatus: "pending" }).lean(), Intro.find({ status: "disputed" }).lean(),
     Profile.countDocuments(), Project.countDocuments(), Intro.countDocuments({ status: "confirmed" }),
     Charge.aggregate<{ total: number }>([{ $group: { _id: null, total: { $sum: "$platformFee" } } }]),
+    TrialRequest.find().sort({ askedAt: -1 }).limit(500).lean(),
   ]);
   const names = await Profile.find({ _id: { $in: disputes.flatMap((d) => [d.requesterId, d.introducerId]) } }, { name: 1 }).lean();
   const name = (id: string) => names.find((n) => n._id === id)?.name ?? "Former member";
   return {
     members, projects, meetings, fees: fees[0]?.total ?? 0,
+    requests: requests.map((r) => ({ id: r._id, email: r.email, side: r.side, kind: r.kind, askedAt: r.askedAt })),
     investors: investors.map((p) => ({ id: p._id, name: p.name, email: p.email, headline: p.headline, linkedin: p.linkedin, note: p.investorNote })),
     disputes: disputes.map((d) => ({
       id: d._id, personTitle: d.personTitle, company: d.company, meetingFee: d.meetingFee, problem: d.problem,

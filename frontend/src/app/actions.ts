@@ -40,6 +40,7 @@ export const reviewInvestor = async (id: string, approve: boolean) => post(`/adm
 export const recordPayment = async (_: S, data: FormData) => post("/admin/payments", read(data), {
   ok: (a) => `Recorded. ${a.name} is paid until ${showTime(a.paidUntil)}.`,
 });
+export const deletePerson = async (_: S, data: FormData) => post("/admin/people/delete", read(data), { ok: "Deleted." });
 
 /* Projects */
 export const createProject = async (_: S, data: FormData) => post("/projects", read(data), { to: (a) => `/app/projects/${a.id}` });

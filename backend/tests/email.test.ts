@@ -62,6 +62,20 @@ test("a forgotten password is replaced through the emailed link, which works onc
   expect(sent).toHaveLength(before);
 });
 
+test("signing up again with the same email always sends something, and a new password gets an unconfirmed person in", async () => {
+  const again = { name: "Tara", email: "tara@example.com", password: "tara password", callbackURL: "/app" };
+  await post("sign-up/email", again);
+  const before = sent.length;
+  expect((await post("sign-up/email", { ...again, password: "someone else's" })).status).toBe(200);
+  expect(sent).toHaveLength(before + 1);
+  expect(sent.at(-1)).toMatchObject({ to: again.email, subject: "You already have a Connora account" });
+  expect((await post("sign-in/email", { ...again, password: "someone else's" })).status).toBe(401);
+  await post("request-password-reset", { email: again.email, redirectTo: "/reset" });
+  const token = new URL((await openLink()).headers.get("location")!, site).searchParams.get("token");
+  await post("reset-password", { newPassword: "new password", token });
+  expect((await post("sign-in/email", { ...again, password: "new password" })).status).toBe(200);
+});
+
 /** Clicks "Continue with LinkedIn", agrees there, and comes back. */
 async function linkedIn(as: object) {
   member = as;
