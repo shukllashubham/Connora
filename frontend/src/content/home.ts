@@ -3,10 +3,13 @@ export const home = {
   headline: "Connora, where work gets done, and opportunities turn into revenue.",
   trial: "Start free trial",
   getFree: "Join free",
-  trialTitle: "Start your 14-day free trial",
-  trialFor: "For founders, business owners, account executives, sales professionals, operators and investors.",
-  reasons: ["Meet ten new prospects a day that fit your ideal customer", "Get introduced to the people who make the decisions", "Post projects and find the talent to deliver them"],
+  trialTitle: "Try Connora free for 14 days",
+  trialStart: "Start my free trial",
+  trialNext: "Next, add your name and a password to create your account.",
   free: "for freelancers, independent consultants, industry experts and channel partners.",
+  pitch: "Find your next customer, hire or investor. Free for 14 days.",
+  pitchFor: "For founders, business owners, account executives, sales professionals, operators and investors.",
+  reasons: ["Ten new prospects a day that fit your ideal customer", "Introductions to the people who make the decisions", "Talent to deliver your projects, by the hour or by the project"],
   points: [
     {
       id: "marketplace", nav: "Marketplace", name: "Project Marketplace", promise: "Where Work Gets Done", cta: "trial",

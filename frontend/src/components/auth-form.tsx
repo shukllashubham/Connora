@@ -2,22 +2,19 @@
 
 import { MONTHLY_PRICE, rupees } from "@connora/shared";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { authClient } from "@/lib/auth-client";
-import { START_EMAIL } from "@/lib/start-email";
+import { isFree, startSide, takeEmail } from "@/lib/start";
 import { signInProblem, SocialButtons, type Provider } from "./social-buttons";
 
 /** Fills in the email that someone already typed on the home page. */
-const fromHome = (field: HTMLInputElement | null) => {
-  if (!field) return;
-  field.value ||= sessionStorage.getItem(START_EMAIL) ?? "";
-  sessionStorage.removeItem(START_EMAIL);
-};
+const fromHome = (field: HTMLInputElement | null) => { if (field) field.value ||= takeEmail(); };
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {
   "sign-in": { title: "Welcome back.", text: "Pick up where you left off.", button: "Log in" },
   "sign-up": { title: "Try Connora free for 14 days", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people stay free.`, button: "Create account" },
+  free: { title: "Join Connora free", text: `Taking on projects and introducing people are always free. Everything else is free for 14 days, then ${rupees(MONTHLY_PRICE)} per user a month.`, button: "Create account" },
   forgot: { title: "Reset your password", text: "We'll email you a link to choose a new one.", button: "Send me a link" },
   reset: { title: "Choose a new password", text: "You'll be logged out everywhere else.", button: "Save password" },
 };
@@ -25,6 +22,9 @@ const copy = {
 export function AuthForm({ mode, token, providers = [], problem }: {
   providers?: Provider[]; problem?: string; mode: Mode; token?: string;
 }) {
+  // Known only in the browser, so the server shows the usual words first.
+  const side = useSyncExternalStore(() => () => {}, startSide, () => null);
+  const words = copy[mode === "sign-up" && isFree(side) ? "free" : mode];
   const [error, setError] = useState(problem ? signInProblem(problem) : "");
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,8 +56,8 @@ export function AuthForm({ mode, token, providers = [], problem }: {
 
   return (
     <>
-      <h1 className="text-3xl">{copy[mode].title}</h1>
-      {!done && <p className="mt-2 text-soft">{copy[mode].text}</p>}
+      <h1 className="text-3xl">{words.title}</h1>
+      {!done && <p className="mt-2 text-soft">{words.text}</p>}
       {!done && <SocialButtons providers={providers} onError={setError} />}
       {done ? <p role="status" className="mt-4 text-lg">{done}</p> : (
         <form onSubmit={submit} className="mt-5 space-y-4">
@@ -69,7 +69,7 @@ export function AuthForm({ mode, token, providers = [], problem }: {
               autoComplete={mode === "sign-in" ? "current-password" : "new-password"} />
           )}
           {error && <p role="alert" className="font-medium text-bad">{error}</p>}
-          <button className="btn w-full" disabled={busy}>{busy ? "One moment…" : copy[mode].button}</button>
+          <button className="btn w-full" disabled={busy}>{busy ? "One moment…" : words.button}</button>
         </form>
       )}
       <p className="mt-6 text-soft">

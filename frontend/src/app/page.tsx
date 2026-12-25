@@ -40,12 +40,15 @@ export default async function Home() {
               {me ? <><h2>Welcome back, {me.name}</h2><Link href="/app" className="cta">Open Connora</Link></> : (
                 <>
                   <h2>{home.trialTitle}</h2>
-                  <p className="trial-for">{home.trialFor}</p>
-                  <ul className="reasons">{home.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
                   <TrialStart />
-                  <p className="trial-free"><strong>Free access</strong> {home.free} <Link href="/sign-up">{home.getFree}</Link></p>
+                  <p className="trial-free"><strong>Always free</strong> {home.free}</p>
                 </>
               )}
+            </div>
+            <div className="pitch">
+              <p className="pitch-line">{home.pitch}</p>
+              <p className="pitch-for">{home.pitchFor}</p>
+              <ul className="reasons">{home.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             </div>
           </div>
         </section>

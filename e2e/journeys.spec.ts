@@ -209,13 +209,17 @@ test("the header follows the page, and the trial starts from the home page", asy
   await expect(header.getByRole("link", { name: "Free trial" })).toHaveAttribute("href", "/sign-up");
   // An email typed on the home page is waiting in the form, and never shows in the address.
   await page.getByRole("main").getByLabel("Email").fill(`homa-${run}@example.com`);
-  await page.getByRole("main").getByRole("button", { name: "Start free trial" }).click();
+  await page.getByLabel("What brings you to Connora?").selectOption("I'm looking for project work");
+  await page.getByRole("main").getByRole("button", { name: "Join free" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByRole("heading", { name: "Join Connora free" })).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(`homa-${run}@example.com`);
   await page.getByLabel("Your name").fill("Homa");
   await page.getByLabel("Password").fill("a long password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Homa" })).toBeVisible();
+  await expect(page.getByLabel("Find projects and earn from my skills")).toBeChecked();
+  await expect(page.locator('input[name="goals"]:checked')).toHaveCount(1);
 });
 
 test("the examples on the home page work, also after coming back to it", async ({ page }) => {
