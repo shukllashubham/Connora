@@ -69,7 +69,7 @@ export function AuthForm({ mode, token, providers = [], problem }: {
               autoComplete={mode === "sign-in" ? "current-password" : "new-password"} />
           )}
           {error && <p role="alert" className="font-medium text-bad">{error}</p>}
-          <button className="btn w-full" disabled={busy}>{busy ? "One moment…" : words.button}</button>
+          <button className={`btn w-full ${mode === "sign-up" ? "bg-signup hover:bg-signup-deep" : ""}`} disabled={busy}>{busy ? "One moment…" : words.button}</button>
         </form>
       )}
       <p className="mt-6 text-soft">

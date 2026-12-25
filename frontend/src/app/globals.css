@@ -13,6 +13,8 @@
   --color-tint: #eaf0f4;
   --color-brand: #215572;
   --color-brand-deep: #173f56;
+  --color-signup: #1f7fa8; /* only for buttons that lead to an account */
+  --color-signup-deep: #196a8d;
   --color-amber: #f5c76b;
   --color-good: #0b6b47;
   --color-bad: #9b2c2c;

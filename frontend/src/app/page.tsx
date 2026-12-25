@@ -81,7 +81,7 @@ export default async function Home() {
           <div className="wrap">
             <h2>{home.closing}</h2>
             <p>{home.closingText} Then {rupees(MONTHLY_PRICE)} per user a month.</p>
-            <Link href={me ? "/app" : "/sign-up"} className="cta light-cta">{me ? "Open Connora" : home.trial}</Link>
+            <Link href={me ? "/app" : "/sign-up"} className="cta closing-cta">{me ? "Open Connora" : home.trial}</Link>
           </div>
         </section>
       </HomeStage>

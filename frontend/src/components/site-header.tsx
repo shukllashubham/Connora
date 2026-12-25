@@ -40,7 +40,7 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
   }, []);
 
   const action = "inline-flex min-h-11 items-center rounded-[10px] px-3 font-medium whitespace-nowrap transition-colors sm:px-4";
-  const solid = current.theme === "ink" ? "bg-white text-ink" : "bg-ink text-white hover:bg-brand";
+  const solid = "bg-signup text-white hover:bg-signup-deep";
   return (
     <header ref={root} data-theme={current.theme} className="sticky top-0 z-10 border-b border-(--rule)"
       onKeyDown={(e) => { if (e.key === "Escape") setMenu(false); }}>
