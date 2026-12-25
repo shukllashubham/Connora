@@ -1,0 +1,58 @@
+import { trialEnd } from "@connora/shared";
+import { after, changed, notify, requireAdmin } from "../core.ts";
+import type { InvestorInput, ProfileInput } from "../inputs.ts";
+import { Charge, Intro, Job, Profile, Project } from "../models.ts";
+
+type Account = { id: string; name: string; email: string; createdAt: Date };
+
+/** The free trial starts when the account is created, not when the profile is finished. */
+export async function saveProfile(user: Account, input: ProfileInput) {
+  await Profile.updateOne({ _id: user.id }, {
+    $set: input, $setOnInsert: { name: user.name, email: user.email, trialEndsAt: trialEnd(user.createdAt) },
+  }, { upsert: true, runValidators: true, setDefaultsOnInsert: true });
+}
+
+export async function applyAsInvestor(me: string, input: InvestorInput) {
+  changed(await Profile.findOneAndUpdate({ _id: me, investorStatus: { $ne: "approved" } },
+    { investorStatus: "pending", investorNote: input.investorNote }).lean(), "You're already approved as an investor.");
+}
+
+export async function reviewInvestor(me: string, userId: string, approve: boolean) {
+  await requireAdmin(me);
+  changed(await Profile.findOneAndUpdate({ _id: userId, investorStatus: "pending" },
+    { investorStatus: approve ? "approved" : "rejected" }, after).lean());
+  await notify(userId, approve
+    ? "You're approved as an investor. You can now read funding requests."
+    : "Your investor application wasn't approved. You can update it and apply again.", "/app/funding");
+}
+
+/** What any member can see about another. Email and investor details are left out. */
+export async function publicProfile(id: string) {
+  const p = await Profile.findById(id).lean();
+  if (!p) return null;
+  const [jobs, intros] = await Promise.all([
+    Job.countDocuments({ freelancerId: id, status: "completed" }), Intro.countDocuments({ introducerId: id, status: "confirmed" }),
+  ]);
+  const { name, headline, bio, location, company, website, linkedin, skills, hourlyRate } = p;
+  return { id, name, headline, bio, location, company, website, linkedin, skills, hourlyRate, jobs, intros };
+}
+
+export async function adminOverview(me: string) {
+  await requireAdmin(me);
+  const [investors, disputes, members, projects, meetings, fees] = await Promise.all([
+    Profile.find({ investorStatus: "pending" }).lean(), Intro.find({ status: "disputed" }).lean(),
+    Profile.countDocuments(), Project.countDocuments(), Intro.countDocuments({ status: "confirmed" }),
+    Charge.aggregate<{ total: number }>([{ $group: { _id: null, total: { $sum: "$platformFee" } } }]),
+  ]);
+  const names = await Profile.find({ _id: { $in: disputes.flatMap((d) => [d.requesterId, d.introducerId]) } }, { name: 1 }).lean();
+  const name = (id: string) => names.find((n) => n._id === id)?.name ?? "Former member";
+  return {
+    members, projects, meetings, fees: fees[0]?.total ?? 0,
+    investors: investors.map((p) => ({ id: p._id, name: p.name, email: p.email, headline: p.headline, linkedin: p.linkedin, note: p.investorNote })),
+    disputes: disputes.map((d) => ({
+      id: d._id, personTitle: d.personTitle, company: d.company, meetingFee: d.meetingFee, problem: d.problem,
+      introducer: name(d.introducerId), requester: name(d.requesterId),
+    })),
+  };
+}
+

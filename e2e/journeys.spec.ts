@@ -1,0 +1,182 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+const run = Date.now();
+
+async function join(browser: Browser, name: string, goal: string, options = {}): Promise<Page> {
+  const page = await (await browser.newContext(options)).newPage();
+  await page.goto("/trial");
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await page.getByLabel("Your name").fill(name);
+  await page.getByLabel("Email").fill(`${name.toLowerCase()}-${run}@example.com`);
+  await page.getByLabel("Password").fill("a long password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel(goal).check();
+  await page.getByLabel("Headline").fill(`${name}, testing Connora`);
+  await page.getByRole("button", { name: "Start using Connora" }).click();
+  await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
+  await expect(page.getByText("Free trial: 14 days left")).toBeVisible();
+  return page;
+}
+
+/** A time in India, as a date and time field expects it. */
+const istIn = (ms: number) => new Date(Date.now() + ms + 5.5 * 3_600_000).toISOString().slice(0, 16);
+
+test("an introduction goes from request to paid commission", async ({ browser }) => {
+  const introducer = await join(browser, "Ira", "Earn by introducing people I know");
+  const founder = await join(browser, "Farid", "Reach decision makers and win customers");
+  const company = `Clinic ${run}`;
+
+  await introducer.goto("/app/introductions/connect");
+  await introducer.getByLabel("Their name").fill("Kavya Rao");
+  await introducer.getByLabel("Job title").fill("CTO");
+  await introducer.getByLabel("Company", { exact: true }).fill(company);
+  await introducer.getByLabel("Industry").selectOption("Healthcare");
+  await introducer.getByLabel("People at the company").selectOption("51-200");
+  await introducer.getByLabel("Region").selectOption("South India");
+  await introducer.getByLabel("How do you know them?").fill("too short");
+  await introducer.getByLabel("Commission per meeting").fill("10,000");
+  await introducer.getByLabel("Commission on a closed deal").fill("5");
+  await introducer.locator("form").evaluate((f: HTMLFormElement) => { f.noValidate = true; });
+  await introducer.getByRole("button", { name: "List connection" }).click();
+  await expect(introducer.getByRole("main").getByRole("alert")).toContainText("at least 20 characters");
+  await expect(introducer.getByLabel("Their name")).toHaveValue("Kavya Rao"); // nothing typed is lost
+  await introducer.getByLabel("How do you know them?").fill("We worked together for six years");
+  await introducer.getByRole("button", { name: "List connection" }).click();
+  await expect(introducer.getByText("Kavya Rao")).toBeVisible();
+
+  await founder.goto(`/app/introductions?q=${encodeURIComponent(company)}`);
+  await expect(founder.getByText(company)).toBeVisible();
+  expect(await founder.content()).not.toContain("Kavya");
+  await founder.getByRole("link", { name: "Ask to meet" }).click();
+  await founder.getByLabel("Who are you").fill("We cut waiting times in clinics by a third.");
+  await founder.getByRole("button", { name: "Ask for the introduction" }).click();
+  await expect(founder.getByText("Ira has your request")).toBeVisible();
+  expect(await founder.content()).not.toContain("Kavya");
+
+  await introducer.goto("/app");
+  await introducer.getByRole("link", { name: /Answer a request/ }).click();
+  await introducer.getByRole("button", { name: "Yes, I'll ask" }).click();
+  // Far enough ahead to pass the check, close enough to wait for.
+  const minute = Math.ceil((Date.now() + 2_000) / 60_000) * 60_000;
+  await introducer.getByLabel("Date and time").fill(istIn(minute - Date.now() + 500));
+  await introducer.getByLabel("Meeting link").fill("https://meet.example.com/abc");
+  await introducer.getByLabel(/agreed to this meeting/).check();
+  await introducer.getByRole("button", { name: "Set meeting" }).click();
+  await expect(introducer.getByText("Join the meeting")).toBeVisible();
+  await founder.reload();
+  await expect(founder.getByRole("heading", { name: /Kavya Rao/ })).toBeVisible();
+
+  await introducer.waitForTimeout(Math.max(0, minute - Date.now()) + 1_000);
+  await introducer.reload();
+  await introducer.getByRole("button", { name: "The meeting happened" }).click();
+  await expect(introducer.getByText("Waiting for Farid to confirm")).toBeVisible();
+  await founder.reload();
+  await founder.getByRole("button", { name: "Yes, it happened" }).click();
+  await expect(founder.getByText("₹10,000 was added to Money")).toBeVisible();
+  await founder.getByLabel("Deal value").fill("2,00,000");
+  await founder.getByRole("button", { name: "Report deal" }).click();
+  await expect(founder.getByText("commission ₹10,000")).toBeVisible();
+  await founder.getByLabel("Write a message").fill("Thank you!");
+  await founder.getByRole("button", { name: "Send" }).click();
+  await expect(founder.getByText("Thank you!")).toBeVisible();
+  await expect(founder.getByLabel("Write a message")).toHaveValue("");
+
+  await founder.goto("/app/money");
+  await founder.getByRole("button", { name: "I've paid this" }).first().click();
+  await expect(founder.getByText("Marked as paid")).toBeVisible();
+  await introducer.goto("/app/money");
+  await introducer.getByRole("button", { name: "I received it" }).click();
+  await expect(introducer.getByText("Received", { exact: true })).toBeVisible();
+});
+
+test("a project goes from post to approved work", async ({ browser }) => {
+  const client = await join(browser, "Chetan", "Get work done by freelancers");
+  const dev = await join(browser, "Devika", "Find projects and earn");
+  const title = `Booking page ${run}`;
+  await client.goto("/app/projects/new");
+  await client.getByLabel("Title").fill(title);
+  await client.getByLabel("Description").fill("A page where patients book a visit with our doctors.");
+  await client.getByLabel("Deliverables").fill("Design\nWorking page");
+  await client.getByLabel("Lowest budget").fill("20000");
+  await client.getByLabel("Highest budget").fill("50000");
+  await client.getByLabel("Deadline").fill(istIn(20 * 86_400_000).slice(0, 10));
+  await client.getByRole("button", { name: "Post project" }).click();
+  await expect(client.getByRole("heading", { name: title })).toBeVisible();
+
+  await dev.goto(`/app/projects?q=${run}`);
+  await dev.getByRole("link", { name: title }).click();
+  await dev.getByLabel("Why you're right for this").fill("I have built booking pages for two hospitals.");
+  await dev.getByLabel("Design, in ₹").fill("10000");
+  await dev.getByLabel("Working page, in ₹").fill("25000");
+  await dev.getByLabel("Days you need").fill("12");
+  await dev.getByRole("button", { name: "Send proposal" }).click();
+  await expect(dev.getByRole("heading", { name: "Your proposal", exact: true })).toBeVisible();
+
+  await client.reload();
+  await client.getByRole("button", { name: "Hire Devika" }).click();
+  await expect(client).toHaveURL(/\/app\/work\//);
+  await dev.goto(client.url());
+  await dev.getByText("Send for review").first().click();
+  await dev.getByLabel("What you did").first().fill("First design");
+  await dev.getByRole("button", { name: "Send for review" }).first().click();
+  await expect(dev.getByText("In review")).toBeVisible();
+  await client.reload();
+  await client.getByRole("button", { name: /Approve, ₹10,000/ }).click();
+  await expect(client.getByText("Approved")).toBeVisible();
+
+  const outsider = await join(browser, "Omar", "Find projects and earn");
+  await outsider.goto(client.url());
+  await expect(outsider.getByText("We couldn't find that page")).toBeVisible();
+});
+
+test("a plan and an imported list turn into leads", async ({ browser }) => {
+  const page = await join(browser, "Sana", "Reach decision makers");
+  await page.goto("/app/leads/plan");
+  await page.getByLabel("What do you sell?").fill("Scheduling software");
+  await page.getByLabel("What problem does it solve?").fill("Long waiting times");
+  await page.getByLabel("Logistics").check();
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await page.goto("/app/leads?view=accounts");
+  await page.getByLabel("CSV file").setInputFiles({
+    name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("company,industry\nFast Freight,Logistics\nCorner Shop,Education\n"),
+  });
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByRole("link", { name: "Fast Freight" })).toBeVisible();
+  await page.goto("/app/leads");
+  await expect(page.getByText("Fast Freight")).toBeVisible();
+  await expect(page.getByText("Corner Shop")).toHaveCount(0);
+  await page.getByRole("button", { name: "Work on it" }).first().click();
+  await page.goto("/app/leads?view=working");
+  await expect(page.getByRole("button", { name: "Won" })).toBeVisible();
+});
+
+test("private pages need an account, and logging in works from the home screen", async ({ browser, page }) => {
+  await page.goto("/app/money");
+  await expect(page).toHaveURL(/\/sign-in/);
+  const me = await join(browser, "Lena", "Raise money for my company");
+  await me.getByRole("button", { name: "Log out" }).click();
+  await expect(me.getByRole("heading", { level: 1 })).toContainText("where business gets connected");
+  await me.getByLabel("Email").fill(`lena-${run}@example.com`);
+  await me.getByLabel("Password").fill("wrong password");
+  await me.getByRole("button", { name: "Log in" }).click();
+  await expect(me.getByRole("main").getByRole("alert")).toBeVisible();
+  await me.getByLabel("Password").fill("a long password");
+  await me.getByRole("button", { name: "Log in" }).click();
+  await expect(me.getByRole("heading", { name: "Hello, Lena" })).toBeVisible();
+});
+
+test("a password can be reset only with a valid link", async ({ page }) => {
+  await page.goto("/reset?token=made-up");
+  await page.getByLabel("Password").fill("another long password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+});
+
+test("nothing scrolls sideways on a phone", async ({ browser }) => {
+  const page = await join(browser, "Maya", "Get work done", { viewport: { width: 375, height: 750 } });
+  for (const path of ["/", "/sign-up", "/app", "/app/introductions", "/app/introductions/connect", "/app/projects", "/app/projects/new",
+    "/app/leads", "/app/leads/plan", "/app/leads?view=accounts", "/app/funding", "/app/money", "/app/settings"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});

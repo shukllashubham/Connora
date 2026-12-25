@@ -1,0 +1,61 @@
+# Connora
+
+Connora is where business gets connected, work gets done, and opportunities turn into revenue.
+
+| Area | What people can do |
+| --- | --- |
+| Introductions | List people they can introduce, ask to meet them, set the meeting, confirm it, and track the commission |
+| Projects | Post deliverables with a budget and deadline, hire from proposals, review work or hours |
+| Leads | Write a go-to-market plan, get up to ten matching leads a day, keep notes on target accounts |
+| Funding | Show a product to investors an admin has approved, then talk to the ones they choose |
+| Money | See what is owed, to whom, and what Connora keeps |
+
+## How it's built
+
+- `backend/`: the API. Express and Node, with MongoDB through Mongoose. All rules and permissions live in `src/services`.
+- `frontend/`: the website. Next.js and Tailwind. It holds no rules of its own: it reads from the API and sends changes to it.
+- `shared/`: money, dates, the trial length and the lists of options that both sides use.
+
+Browsers only ever talk to the frontend, which passes sign-in requests and cookies on to the backend.
+
+## Run it
+
+You need Node 22.18 or later and Docker.
+
+```sh
+npm install
+npm run db                                    # starts MongoDB
+cp backend/.env.example backend/.env          # then fill in the two secrets
+cp frontend/.env.example frontend/.env.local  # use the same INTERNAL_KEY
+npm run dev:backend                           # in one terminal
+npm run dev:frontend                          # in another
+```
+
+Open http://localhost:3000. The free trial link is http://localhost:3000/trial.
+
+To approve investors and settle disputes, sign up, finish your profile, then run `npm run make-admin you@example.com`.
+
+## Test it
+
+```sh
+npm run typecheck
+npm test                          # rules and permissions, against a real MongoDB
+npm run build && npm run e2e      # whole journeys in a browser (first time: npx playwright install chromium)
+```
+
+## Put it online
+
+The backend and frontend deploy separately, for example as two Vercel projects with the root directories `backend` and `frontend`.
+MongoDB must be a replica set, which MongoDB Atlas always is. Set the variables from each `.env.example`, and set
+`NODE_ENV=production` if your host doesn't. The frontend must run where the host sets `x-forwarded-for` itself, as Vercel does,
+because login attempts are limited per address.
+
+## Decisions to know about
+
+- **Money** is stored in paise. What Connora keeps is set in `shared/src/money.ts`: 10% of project work and 20% of introduction commission. These are starting guesses.
+- **No payments yet.** People pay each other directly and record it. `backend/src/services/charges.ts` is where a payment provider would plug in.
+- **Trial.** Every account gets 14 days, shown in the menu. Nothing is locked when it ends, because there is no paid plan yet.
+- **A contact's name is private** until the introducer records that they agreed to the meeting.
+- **No commission on investor introductions,** and funding requests are visible only to approved investors. Get legal advice on Indian securities rules before opening this to the public.
+- **Leads come from Connora's own network** and the accounts people add. No outside data provider is connected.
+- **Home page wording** is all in `frontend/src/content/home.ts`.
