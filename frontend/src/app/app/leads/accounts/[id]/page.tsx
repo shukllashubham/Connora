@@ -4,6 +4,7 @@ import { deleteAccount, updateAccount } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { AccountForm } from "@/components/account-form";
 import { PageHead } from "@/components/ui";
+import { Prospect } from "@/components/prospect";
 import { CompanyResearch } from "@/components/company-research";
 import { get } from "@/lib/api";
 import { requireMe } from "@/lib/session";
@@ -17,6 +18,7 @@ export default async function Account({ params }: PageProps<"/app/leads/accounts
   return (
     <>
       <PageHead title={account.company}>Only you can see this account and your notes.</PageHead>
+      <Prospect account={account} />
       <CompanyResearch account={account} />
       <h2 className="mt-12 mb-5 text-xl">Your notes</h2>
       <AccountForm action={updateAccount.bind(null, id)} value={account} />

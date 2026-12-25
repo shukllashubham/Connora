@@ -89,6 +89,10 @@ export async function importAccounts(_: S, data: FormData): Promise<S> {
 }
 export const setLeadStatus = async (id: string, status: "new" | "working" | "won" | "dismissed") => post(`/leads/${key(id)}/status`, { status });
 
+export const setLike = async (sourceId: string, liked: boolean) => post(`/prospects/${key(sourceId)}/like`, { liked });
+export const setLinkedinStatus = async (id: string, status: "none" | "sent" | "connected") => post(`/accounts/${key(id)}/linkedin`, { status });
+export const takeSuggestions = async (_: S, data: FormData) => post("/plan/suggestions", { keys: data.getAll("keys") }, { ok: "Your ideal customer is updated." });
+
 /* Funding */
 export const postFunding = async (_: S, data: FormData) => post("/funding", read(data), { to: (a) => `/app/funding/${a.id}` });
 export const closeFunding = async (id: string) => post(`/funding/${key(id)}/close`);

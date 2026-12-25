@@ -147,6 +147,15 @@ test("a salesperson lands on GTM intelligence, and a plan and an imported list t
   await expect(page.getByRole("link", { name: "Fast Freight" })).toBeVisible();
   await page.getByRole("link", { name: "Fast Freight" }).click();
   await expect(page.getByRole("button", { name: "Research this company" })).toBeVisible();
+  await page.getByLabel("Decision maker").fill("Ravi Shah");
+  await page.getByLabel("Their LinkedIn profile").fill("linkedin.com/in/ravi");
+  await page.getByRole("button", { name: "Save account" }).click();
+  await expect(page.getByLabel("Your note")).toHaveValue(/^Hi Ravi,/);
+  await expect(page.getByRole("link", { name: "Copy note and open profile" })).toHaveAttribute("href", "https://www.linkedin.com/in/ravi");
+  await page.getByRole("button", { name: "I sent the request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible();
+  await page.getByRole("button", { name: "Like", exact: true }).click();
+  await expect(page.getByText("Liked", { exact: true })).toBeVisible();
   await page.goto("/app/leads");
   await expect(page.getByText("Fast Freight")).toBeVisible();
   await expect(page.getByText("Corner Shop")).toHaveCount(0);

@@ -72,7 +72,7 @@ api.use(async (req, res, next) => {
 /* You */
 api.get("/me", async (_req, res) => {
   const { id, name, email } = res.locals.user;
-  const [profile, unread] = await Promise.all([Profile.findById(id).lean(), Notification.countDocuments({ userId: id, readAt: null })]);
+  const [profile, unread] = await Promise.all([Profile.findById(id).then((p) => p?.toObject() ?? null), Notification.countDocuments({ userId: id, readAt: null })]);
   res.json({ id, name, email, unread, profile } satisfies Me);
 });
 api.put("/me", async (req, res) => { await profiles.saveProfile(res.locals.user, read(inputs.profileInput, req.body)); res.json({}); });
@@ -145,6 +145,9 @@ api.post("/intros/:id/deals", route((me, req) => intros.reportDeal(me, req.param
 /* Leads */
 api.get("/plan", route(async (me) => ({ plan: await leads.getPlan(me) })));
 api.put("/plan", route((me, req) => leads.savePlan(me, read(inputs.planInput, req.body))));
+api.post("/plan/suggestions", route((me, req) => leads.takeSuggestions(me, read(inputs.suggestionInput, req.body).keys)));
+api.post("/prospects/:id/like", route((me, req) => leads.setLike(me, req.params.id, read(inputs.likeInput, req.body).liked)));
+api.post("/accounts/:id/linkedin", route((me, req) => leads.setLinkedinStatus(me, req.params.id, read(inputs.linkedinInput, req.body).status)));
 api.get("/leads", route((me, req) => leads.listLeads(me, req.query.view === "working" ? "working" : "today", req.res!.locals.active)));
 api.post("/leads/:id/status", route((me, req) => leads.setLeadStatus(me, req.params.id, read(inputs.leadInput, req.body).status)));
 api.get("/accounts", route((me) => leads.listAccounts(me)));

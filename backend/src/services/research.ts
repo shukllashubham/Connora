@@ -20,7 +20,7 @@ async function json(url: string, ms = 20_000) {
 export const domainOf = (website: string | null | undefined) => {
   try { return website ? new URL(website).hostname.toLowerCase().replace(/^www\./, "") : null; } catch { return null; }
 };
-const plain = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const plain = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** Company names without the legal ending, so "Acme Pvt. Ltd." and "Acme" are the same. */
 export const shortName = (s: string) =>
   s.trim().replace(/[\s,]+(pvt\.?|private|ltd\.?|limited|inc\.?|llp|llc|corp\.?|corporation|gmbh|plc)(?=$|[\s,.])/gi, "").replace(/[\s,.]+$/, "") || s.trim();

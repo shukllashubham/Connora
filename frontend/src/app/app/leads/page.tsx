@@ -3,6 +3,8 @@ import { isActive, MONTHLY_PRICE, rupees } from "@connora/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { importAccounts, setLeadStatus } from "@/app/actions";
+import { IcpSuggestions } from "@/components/icp-suggestions";
+import { LikeButtons } from "@/components/like-buttons";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Empty, Facts, Outside, PageHead, Section, Tabs } from "@/components/ui";
 import { readList } from "@/lib/paging";
@@ -26,7 +28,7 @@ export default async function Leads({ searchParams }: PageProps<"/app/leads">) {
       ]} />
       {view === "accounts" ? <Accounts />
         : !plan ? <Empty><p>Tell us what you sell and who buys it, and we&apos;ll match leads to it.</p><Link href="/app/leads/plan" className="btn mt-4">Write your plan</Link></Empty>
-        : view === "plan" ? <Plan value={plan} /> : <List view={view} />}
+        : view === "plan" ? <Plan value={plan} /> : <>{view === "today" && <IcpSuggestions plan={plan} />}<List view={view} /></>}
     </>
   );
 }
@@ -49,7 +51,7 @@ async function List({ view }: { view: string }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {l.connection ? <Link className="btn" href={`/app/introductions/request/${l.connection.id}`}>Ask to meet</Link> : <Link className="btn" href={`/app/leads/accounts/${l.account!.id}`}>Open account</Link>}
-            {l.status === "new" && <><ActionForm action={setLeadStatus.bind(null, l.id, "working")} submit="Work on it" quiet /><ActionForm action={setLeadStatus.bind(null, l.id, "dismissed")} submit="Not a fit" quiet /></>}
+            {l.status === "new" && <><ActionForm action={setLeadStatus.bind(null, l.id, "working")} submit="Work on it" quiet /><LikeButtons id={l.sourceId} liked={l.liked || null} /></>}
             {l.status === "working" && <><ActionForm action={setLeadStatus.bind(null, l.id, "won")} submit="Won" quiet /><ActionForm action={setLeadStatus.bind(null, l.id, "dismissed")} submit="Drop" quiet /></>}
             {l.status === "won" && <Badge tone="good">Won</Badge>}
           </div>
@@ -74,7 +76,7 @@ async function Accounts() {
           ))}
         </ul>
       ) : <Empty>Add the companies you want to win. With a plan in place, they&apos;re ranked by fit.</Empty>}
-      <Section title="Import a list" note={"A CSV file whose first row names the columns: company, website, industry, size, region, contact name, contact title. Only company is required."}>
+      <Section title="Import a list" note={"A CSV file whose first row names the columns: company, website, industry, size, region, contact name, contact title, contact city, contact linkedin. Only company is required."}>
         <ActionForm action={importAccounts} submit="Import" className="flex max-w-2xl flex-wrap items-center gap-3">
           <input type="file" name="file" accept=".csv,text/csv" required aria-label="CSV file" className="input max-w-sm" />
         </ActionForm>
@@ -87,6 +89,7 @@ function Plan({ value: p }: { value: NonNullable<PlanAnswer["plan"]> }) {
   const any = (v: string[]) => v.join(", ") || "Any";
   return (
     <>
+      <IcpSuggestions plan={p} />
       <Facts items={[["Industries", any(p.industries)], ["Company size", any(p.sizes)], ["Regions", any(p.regions)], ["Decision makers", any(p.titles)]]} />
       {([["What you sell", p.offer], ["The problem you solve", p.problem], ["Proof", p.proof], ["How you'll reach them", p.channels]] as const)
         .filter(([, v]) => v).map(([k, v]) => <Section key={k} title={k}><p className="prose-text">{v}</p></Section>)}

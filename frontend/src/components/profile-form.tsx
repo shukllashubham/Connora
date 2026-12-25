@@ -16,10 +16,11 @@ export function ProfileForm({ value }: { value?: NonNullable<Me["profile"]> }) {
       </div>
           <Area label="About you" name="bio" defaultValue={value?.bio} rows={5} />
           <Field label="Skills" name="skills" defaultValue={value?.skills.join(", ")} hint="Separate them with commas" />
+          <Field label="Interests" name="interests" defaultValue={value?.interests.join(", ")} hint="Hobbies, causes, communities, your school. Connora uses these to find what you share with a prospect" />
           <Field label="Hourly rate in ₹" name="hourlyRate" inputMode="decimal" defaultValue={value?.hourlyRate ? value.hourlyRate / 100 : ""} />
           <div className="grid gap-6 sm:grid-cols-2">
             <Field label="Website" name="website" type="url" defaultValue={value?.website ?? ""} />
-            <Field label="LinkedIn" name="linkedin" type="url" defaultValue={value?.linkedin ?? ""} />
+            <Field label="Your LinkedIn profile" name="linkedin" type="url" defaultValue={value?.linkedin ?? ""} />
           </div>
     </ActionForm>
   );

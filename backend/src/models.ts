@@ -25,7 +25,7 @@ function model<S extends Schema>(name: string, schema: S): Model<InferSchemaType
 /** _id is the user's id from sign-in. Name and email are copied here so lists don't need the auth tables. */
 const profile = new Schema({
   _id: must, name: must, email: must, role: text, headline: must, bio: text, location: text, company: text,
-  website: link, linkedin: link, skills: list, hourlyRate: { type: Number, default: null }, goals: list,
+  website: link, linkedin: link, skills: list, interests: list, hourlyRate: { type: Number, default: null }, goals: list,
   investorStatus: one(["none", "pending", "approved", "rejected"], "none"), investorNote: text,
   isAdmin: { type: Boolean, default: false, required: true }, trialEndsAt: { type: Date, required: true },
   paidUntil: { type: Date, default: null }, createdAt: when,
@@ -127,7 +127,9 @@ export const Plan = model("Plan", plan);
 /** A company someone wants to win, with their private notes. */
 const account = new Schema({
   _id: id, ownerId: must, company: must, website: link, industry: text, size: text, region: text,
-  contactName: text, contactTitle: text, growth: text, mission: text, strategy: text, createdAt: when,
+  contactName: text, contactTitle: text, growth: text, mission: text, strategy: text,
+  // Typed in by the owner. Nothing is collected from LinkedIn.
+  contactLinkedin: link, contactLocation: text, contactAbout: text, linkedinStatus: one(["none", "sent", "connected"], "none"), createdAt: when,
 }, options);
 account.index({ ownerId: 1 });
 export const Account = model("TargetAccount", account);
@@ -153,6 +155,13 @@ const lead = new Schema({
 lead.index({ ownerId: 1, sourceId: 1 }, { unique: true });
 lead.index({ ownerId: 1, day: 1 });
 export const Lead = model("Lead", lead);
+
+/** A like or a pass on a lead or account. What it was like is copied here, so learning needs no other lookups. */
+const like = new Schema({
+  _id: id, ownerId: must, sourceId: must, liked: { type: Boolean, required: true }, industry: text, size: text, region: text, title: text, createdAt: when,
+}, options);
+like.index({ ownerId: 1, sourceId: 1 }, { unique: true });
+export const Like = model("Like", like);
 
 const funding = new Schema({
   _id: id, founderId: must, company: must, oneLiner: must, sector: must, stage: must, amount: paise,

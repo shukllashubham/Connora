@@ -87,3 +87,18 @@ test("nobody gets into someone else's account through an email that isn't confir
   await post("sign-up/email", { name: "Mallory", email: "victim@example.com", password: "mallory password", callbackURL: "/app" });
   expect(await linkedIn({ sub: "4", name: "Victim", email: "victim@example.com", email_verified: true })).toMatchObject({ signedIn: false });
 });
+
+test("someone logged in can connect a LinkedIn account that uses another email", async () => {
+  const cookies = (r: Response) => r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  const signedIn = cookies(await post("sign-in/email", { email, password: "second password" }));
+  const start = await realFetch(`${base}/api/auth/link-social`, {
+    method: "POST", headers: { "Content-Type": "application/json", origin: site, cookie: signedIn },
+    body: JSON.stringify({ provider: "linkedin", callbackURL: "/app/settings", errorCallbackURL: "/app/settings" }),
+  });
+  member = { sub: "9", name: "Mira", email: "mira.work@example.com", email_verified: true };
+  const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state");
+  const back = await realFetch(`${base}/api/auth/callback/linkedin?code=c&state=${state}`, { redirect: "manual", headers: { cookie: `${signedIn}; ${cookies(start)}` } });
+  expect(back.headers.get("location")).toMatch(/\/app\/settings$/);
+  const user = await mongoose.connection.collection("user").findOne({ email });
+  expect(await mongoose.connection.collection("account").countDocuments({ userId: user!._id, providerId: "linkedin", accountId: "9" })).toBe(1);
+});

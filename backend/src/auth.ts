@@ -57,6 +57,8 @@ export const createAuth = () => betterAuth({
   },
   // Someone who already has a password account with a confirmed email gets the same account through Google or LinkedIn.
   socialProviders: socialProviders(),
+  // Someone already logged in may connect a LinkedIn or Google account that uses another email.
+  account: { accountLinking: { allowDifferentEmails: true } },
   onAPIError: { errorURL: `${siteUrls()[0]}/sign-in` },
   // Counted in the database, so limits hold when the backend runs on several servers.
   rateLimit: { enabled: process.env.RATE_LIMIT !== "off", storage: "database" },

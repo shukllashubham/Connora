@@ -32,7 +32,7 @@ beforeEach(async () => {
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-const blank = { industry: "", size: "", region: "", contactName: "", contactTitle: "", growth: "", mission: "", strategy: "" } as const;
+const blank = { industry: "", size: "", region: "", contactName: "", contactTitle: "", contactLinkedin: null, contactLocation: "", contactAbout: "", growth: "", mission: "", strategy: "" } as const;
 async function account(company: string, website: string | null) {
   const me = await person("Seller");
   await addAccounts(me, [{ ...blank, company, website }]);

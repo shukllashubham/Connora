@@ -24,7 +24,7 @@ export function parseCsv(source: string): string[][] {
 
 export const CSV_COLUMNS = {
   company: "company", website: "website", industry: "industry", size: "size", region: "region",
-  "contact name": "contactName", "contact title": "contactTitle",
+  "contact name": "contactName", "contact title": "contactTitle", "contact linkedin": "contactLinkedin", "contact city": "contactLocation",
 } as const;
 const MAX_ROWS = 1000;
 

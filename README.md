@@ -75,6 +75,9 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 - **Free for good:** sending proposals, listing connections and making introductions. That is what freelancers, consultants, experts and channel partners do.
 - **A contact's name is private** until the introducer records that they agreed to the meeting.
 - **No commission on investor introductions,** and funding requests are visible only to approved investors. Get legal advice on Indian securities rules before opening this to the public.
+- **LinkedIn requests are sent by the person, on LinkedIn.** Its invitations API is only for approved partners, so Connora writes a note, copies it and opens the profile.
+  What Connora knows about a prospect is typed in by the user or comes from public company research.
+- **Likes** move lead scores by up to 40 points and suggest changes to the ideal customer (`backend/src/services/insights.ts`). Nothing in the plan changes until the person agrees.
 - **Leads come from Connora's own network** and the accounts people add.
 - **Company research** on an account comes from free public sources: Wikidata, GDELT and Greenhouse (`backend/src/services/research.ts`). It is kept for 30 days and shared
   between people who research the same company. None of them gives decision makers' email addresses.

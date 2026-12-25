@@ -45,6 +45,7 @@ export const profileInput = z.object({
   website: optionalLink("Website"),
   linkedin: optionalLink("LinkedIn"),
   skills: tags("your skills"),
+  interests: tags("your interests"),
   hourlyRate: z.string().default("").transform((v) => v.trim() || null).pipe(z.union([z.null(), rupeeInput("Hourly rate")], { error: "Hourly rate must be an amount in rupees." })),
   goals: z.array(z.enum(Object.keys(GOALS) as [Goal, ...Goal[]])).min(1, "Choose at least one thing you want to do."),
 });
@@ -128,6 +129,15 @@ export const planInput = z.object({
   "Choose at least one industry, size, region or job title so we can match leads.");
 export type PlanInput = z.output<typeof planInput>;
 
+/** A person's profile page on LinkedIn, with or without the https:// in front. */
+const linkedinProfile = z.string().trim().max(300).default("").transform((v, ctx) => {
+  if (!v) return null;
+  const url = URL.parse(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+  if (url && /^([a-z]+\.)?linkedin\.com$/.test(url.hostname) && /^\/in\/[^/]+/.test(url.pathname)) return `https://www.linkedin.com${url.pathname}`;
+  ctx.addIssue("Their LinkedIn must be a profile link, like https://www.linkedin.com/in/name");
+  return z.NEVER;
+});
+
 const blank = z.literal("");
 export const accountInput = z.object({
   company: text("Company", 120),
@@ -137,6 +147,9 @@ export const accountInput = z.object({
   region: z.union([blank, z.enum(REGIONS)], "Choose a region from the list.").default(""),
   contactName: optional("Contact name", 100),
   contactTitle: optional("Contact title", 100),
+  contactLinkedin: linkedinProfile,
+  contactLocation: optional("Their city", 100),
+  contactAbout: optional("What you know about them", 2000),
   growth: optional("Growth", 2000),
   mission: optional("Mission", 2000),
   strategy: optional("Strategy", 2000),
@@ -173,5 +186,8 @@ export const paymentInput = z.object({ email: z.string({ error: "Email is missin
 export const activeInput = z.object({ active: z.boolean() });
 export const offerInput = z.object({ connectionId: z.string("Choose one of your connections.").min(1, "Choose one of your connections.") });
 export const leadInput = z.object({ status: z.enum(["new", "working", "won", "dismissed"]) });
+export const likeInput = z.object({ liked: z.boolean() });
+export const linkedinInput = z.object({ status: z.enum(["none", "sent", "connected"]) });
+export const suggestionInput = z.object({ keys: z.array(z.string().max(200)).min(1, "Choose at least one change.").max(8) });
 export const csvInput = z.object({ csv: z.string("Choose a CSV file.").min(1, "The file is empty.") });
 export const threadKind = z.enum(["work", "intro", "interest"]);
