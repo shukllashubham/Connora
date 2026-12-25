@@ -27,7 +27,8 @@ const profile = new Schema({
   _id: must, name: must, email: must, headline: must, bio: text, location: text, company: text,
   website: link, linkedin: link, skills: list, hourlyRate: { type: Number, default: null }, goals: list,
   investorStatus: one(["none", "pending", "approved", "rejected"], "none"), investorNote: text,
-  isAdmin: { type: Boolean, default: false, required: true }, trialEndsAt: { type: Date, required: true }, createdAt: when,
+  isAdmin: { type: Boolean, default: false, required: true }, trialEndsAt: { type: Date, required: true },
+  paidUntil: { type: Date, default: null }, createdAt: when,
 }, options);
 profile.index({ investorStatus: 1 });
 profile.index({ email: 1 });
@@ -165,6 +166,7 @@ const notification = new Schema({
   _id: id, userId: must, text: must, href: must, readAt: { type: Date, default: null }, createdAt: when,
 }, options);
 notification.index({ userId: 1, createdAt: -1 });
+notification.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 86_400 }); // MongoDB deletes old ones itself, to save space
 export const Notification = model("Notification", notification);
 
 export type Doc<M> = M extends Model<infer T> ? T : never;

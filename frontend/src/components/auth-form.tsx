@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {
   "sign-in": { title: "Welcome back.", text: "Pick up where you left off.", button: "Log in" },
-  "sign-up": { title: "Start your 14-day free trial", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month.`, button: "Create account" },
+  "sign-up": { title: "Start your 14-day free trial", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people stay free.`, button: "Create account" },
   forgot: { title: "Reset your password", text: "We'll email you a link to choose a new one.", button: "Send me a link" },
   reset: { title: "Choose a new password", text: "You'll be logged out everywhere else.", button: "Save password" },
 };

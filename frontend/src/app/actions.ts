@@ -1,13 +1,14 @@
 "use server";
 
 import type { ThreadKind } from "@connora/backend/types";
+import { showTime } from "@connora/shared";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { send } from "@/lib/api";
 
 export type ActionState = { error?: string; ok?: string; done?: number };
 type S = ActionState;
-type Answer = { id: string; added: number };
+type Answer = { id: string; added: number; name: string; paidUntil: string };
 type Then = { to?: string | ((a: Answer) => string); ok?: string | ((a: Answer) => string) };
 
 /** Sends one change to the backend, which checks it, then refreshes what's on screen. */
@@ -35,6 +36,10 @@ export const saveProfile = async (first: boolean, _: S, data: FormData) =>
   change("PUT", "/me", read(data, ["goals"]), first ? { to: "/app" } : { ok: "Saved." });
 export const applyAsInvestor = async (_: S, data: FormData) => post("/me/investor", read(data));
 export const reviewInvestor = async (id: string, approve: boolean) => post(`/admin/investors/${key(id)}`, { approve });
+
+export const recordPayment = async (_: S, data: FormData) => post("/admin/payments", read(data), {
+  ok: (a) => `Recorded. ${a.name} is paid until ${showTime(a.paidUntil)}.`,
+});
 
 /* Projects */
 export const createProject = async (_: S, data: FormData) => post("/projects", read(data), { to: (a) => `/app/projects/${a.id}` });

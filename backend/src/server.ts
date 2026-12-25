@@ -1,8 +1,10 @@
 import { app } from "./app.ts";
+import { siteUrls } from "./config.ts";
 
-for (const name of ["MONGODB_URI", "APP_URL", "BETTER_AUTH_SECRET", "INTERNAL_KEY"]) {
+for (const name of ["MONGODB_URI", "BETTER_AUTH_SECRET", "INTERNAL_KEY"]) {
   if (!process.env[name]) throw new Error(`${name} is not set. See backend/.env.example.`);
 }
+if (!siteUrls().length) throw new Error("APP_URL is not set. See backend/.env.example.");
 
 // Vercel runs the exported app itself. Everywhere else we listen on a port.
 if (!process.env.VERCEL) {

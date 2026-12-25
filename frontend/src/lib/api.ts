@@ -1,11 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-
-const url = (path: string) => `${process.env.API_URL ?? "http://localhost:4000"}/api${path}`;
+import { backend } from "./backend";
 
 async function call(path: string, init?: RequestInit) {
-  return fetch(url(path), { ...init, cache: "no-store", headers: { "Content-Type": "application/json", cookie: (await headers()).get("cookie") ?? "" } });
+  return fetch(backend(`api${path}`), { ...init, cache: "no-store", headers: { "Content-Type": "application/json", cookie: (await headers()).get("cookie") ?? "" } });
 }
 
 /** Reads from the backend as the signed-in person. */

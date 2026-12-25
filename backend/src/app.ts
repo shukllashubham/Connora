@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import express, { type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import type { z } from "zod";
+import { isActive, MONTHLY_PRICE, rupees } from "@connora/shared";
 import { createAuth, indexAuth, type Auth } from "./auth.ts";
 import { NotFound, UserError } from "./core.ts";
 import { readAccounts } from "./csv.ts";
@@ -33,6 +34,11 @@ function fromFrontend(req: Request) {
 class SignedOut extends UserError {
   override status = 401;
   constructor() { super("Log in to continue."); }
+}
+
+class Paused extends UserError {
+  override status = 402;
+  constructor() { super(`This is paused on your account. To use it again, Connora costs ${rupees(MONTHLY_PRICE)} a month.`); }
 }
 
 export function read<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
@@ -72,23 +78,35 @@ api.put("/me", async (req, res) => { await profiles.saveProfile(res.locals.user,
 
 // Everything below needs a finished profile.
 api.use(async (_req, res, next) => {
-  if (!(await Profile.exists({ _id: res.locals.user.id }))) throw new UserError("Finish your profile first.");
+  const profile = await Profile.findById(res.locals.user.id, { trialEndsAt: 1, paidUntil: 1, isAdmin: 1 }).lean();
+  if (!profile) throw new UserError("Finish your profile first.");
+  res.locals.active = isActive(profile);
   next();
 });
+
+/**
+ * Goes on every paid route that starts something new. Once a trial ends unpaid these stop, while reading, saying no,
+ * finishing agreed work, messages and money all carry on. What freelancers and introducers do is always free, so it
+ * never carries this. The rule follows the action, not the goals in a profile, because people can edit those.
+ */
+const starts: RequestHandler<any> = (_req, res, next) => { if (!res.locals.active) throw new Paused(); next(); };
+/** For an answer that can also be no: only a yes starts something. */
+const yesStarts: RequestHandler<any> = (req, res, next) => req.body?.approve === true ? starts(req, res, next) : next();
+
 api.get("/home", route((me) => home.waitingOn(me)));
 api.get("/notifications", route((me) => home.listNotifications(me)));
 api.post("/notifications/read", route((me) => home.readNotifications(me)));
-api.post("/me/investor", route((me, req) => profiles.applyAsInvestor(me, read(inputs.investorInput, req.body))));
+api.post("/me/investor", starts, route((me, req) => profiles.applyAsInvestor(me, read(inputs.investorInput, req.body))));
 api.get("/people/:id", route(async (_me, req) => { const p = await profiles.publicProfile(req.params.id); if (!p) throw new NotFound("person"); return p; }));
 
 /* Projects and jobs */
 api.get("/projects", route((me, req) => projects.listProjects(me, read(inputs.listQuery, req.query))));
-api.post("/projects", route((me, req) => projects.createProject(me, read(inputs.projectInput, req.body))));
+api.post("/projects", starts, route((me, req) => projects.createProject(me, read(inputs.projectInput, req.body))));
 api.get("/projects/:id", route((me, req) => projects.getProject(me, req.params.id)));
 api.post("/projects/:id/close", route((me, req) => projects.closeProject(me, req.params.id)));
 api.post("/projects/:id/proposals", route((me, req) => projects.sendProposal(me, req.params.id, read(inputs.proposalInput, req.body))));
 api.get("/proposals", route((me) => projects.myProposals(me)));
-api.post("/proposals/:id/accept", route((me, req) => projects.acceptProposal(me, req.params.id)));
+api.post("/proposals/:id/accept", starts, route((me, req) => projects.acceptProposal(me, req.params.id)));
 api.post("/proposals/:id/decline", route((me, req) => projects.declineProposal(me, req.params.id)));
 api.post("/proposals/:id/withdraw", route((me, req) => projects.withdrawProposal(me, req.params.id)));
 api.get("/jobs", route((me) => projects.listJobs(me)));
@@ -106,14 +124,14 @@ api.post("/connections", route((me, req) => intros.addConnection(me, read(inputs
 api.get("/connections/mine", route((me) => intros.myConnections(me)));
 api.get("/connections/:id", route((me, req) => intros.getConnection(me, req.params.id)));
 api.post("/connections/:id/active", route((me, req) => intros.setConnectionActive(me, req.params.id, read(inputs.activeInput, req.body).active)));
-api.post("/connections/:id/request", route((me, req) => intros.requestIntro(me, req.params.id, read(inputs.introRequestInput, req.body))));
+api.post("/connections/:id/request", starts, route((me, req) => intros.requestIntro(me, req.params.id, read(inputs.introRequestInput, req.body))));
 api.get("/wanted", route((me, req) => intros.listWanted(me, read(inputs.listQuery, req.query))));
-api.post("/wanted", route((me, req) => intros.postWanted(me, read(inputs.wantedInput, req.body))));
+api.post("/wanted", starts, route((me, req) => intros.postWanted(me, read(inputs.wantedInput, req.body))));
 api.post("/wanted/:id/close", route((me, req) => intros.closeWanted(me, req.params.id)));
 api.post("/wanted/:id/offer", route((me, req) => intros.offerIntro(me, req.params.id, read(inputs.offerInput, req.body).connectionId)));
 api.get("/intros", route((me) => intros.myIntros(me)));
 api.get("/intros/:id", route((me, req) => intros.getIntro(me, req.params.id)));
-api.post("/intros/:id/accept-offer", route((me, req) => intros.acceptOffer(me, req.params.id)));
+api.post("/intros/:id/accept-offer", starts, route((me, req) => intros.acceptOffer(me, req.params.id)));
 api.post("/intros/:id/accept", route((me, req) => intros.acceptRequest(me, req.params.id)));
 api.post("/intros/:id/decline", route((me, req) => intros.declineIntro(me, req.params.id)));
 api.post("/intros/:id/cancel", route((me, req) => intros.cancelIntro(me, req.params.id)));
@@ -126,22 +144,22 @@ api.post("/intros/:id/deals", route((me, req) => intros.reportDeal(me, req.param
 /* Leads */
 api.get("/plan", route(async (me) => ({ plan: await leads.getPlan(me) })));
 api.put("/plan", route((me, req) => leads.savePlan(me, read(inputs.planInput, req.body))));
-api.get("/leads", route((me, req) => leads.listLeads(me, req.query.view === "working" ? "working" : "today")));
+api.get("/leads", route((me, req) => leads.listLeads(me, req.query.view === "working" ? "working" : "today", req.res!.locals.active)));
 api.post("/leads/:id/status", route((me, req) => leads.setLeadStatus(me, req.params.id, read(inputs.leadInput, req.body).status)));
 api.get("/accounts", route((me) => leads.listAccounts(me)));
-api.post("/accounts", route((me, req) => leads.addAccounts(me, [read(inputs.accountInput, req.body)])));
-api.post("/accounts/import", route((me, req) => leads.addAccounts(me, readAccounts(read(inputs.csvInput, req.body).csv))));
+api.post("/accounts", starts, route((me, req) => leads.addAccounts(me, [read(inputs.accountInput, req.body)])));
+api.post("/accounts/import", starts, route((me, req) => leads.addAccounts(me, readAccounts(read(inputs.csvInput, req.body).csv))));
 api.get("/accounts/:id", route((me, req) => leads.getAccount(me, req.params.id)));
 api.put("/accounts/:id", route((me, req) => leads.updateAccount(me, req.params.id, read(inputs.accountInput, req.body))));
 api.delete("/accounts/:id", route((me, req) => leads.deleteAccount(me, req.params.id)));
 
 /* Funding */
 api.get("/funding", route((me, req) => funding.listFunding(me, read(inputs.listQuery, req.query))));
-api.post("/funding", route((me, req) => funding.postFunding(me, read(inputs.fundingInput, req.body))));
+api.post("/funding", starts, route((me, req) => funding.postFunding(me, read(inputs.fundingInput, req.body))));
 api.get("/funding/:id", route((me, req) => funding.getFunding(me, req.params.id)));
 api.post("/funding/:id/close", route((me, req) => funding.closeFunding(me, req.params.id)));
-api.post("/funding/:id/interest", route((me, req) => funding.showInterest(me, req.params.id, read(inputs.noteInput, req.body).note)));
-api.post("/interests/:id/answer", route((me, req) => funding.answerInterest(me, req.params.id, read(inputs.yesNo, req.body).approve)));
+api.post("/funding/:id/interest", starts, route((me, req) => funding.showInterest(me, req.params.id, read(inputs.noteInput, req.body).note)));
+api.post("/interests/:id/answer", yesStarts, route((me, req) => funding.answerInterest(me, req.params.id, read(inputs.yesNo, req.body).approve)));
 
 /* Money and messages */
 api.get("/charges", route((me) => charges.listCharges(me)));
@@ -156,6 +174,7 @@ for (const kind of inputs.threadKind.options) {
 /* Admin: each service checks that the person is one */
 api.get("/admin", route((me) => profiles.adminOverview(me)));
 api.post("/admin/investors/:id", route((me, req) => profiles.reviewInvestor(me, req.params.id, read(inputs.yesNo, req.body).approve)));
+api.post("/admin/payments", route((me, req) => profiles.recordPayment(me, read(inputs.paymentInput, req.body).email)));
 api.post("/admin/disputes/:id", route((me, req) => intros.resolveDispute(me, req.params.id, read(inputs.yesNo, req.body).approve)));
 
 app.use("/api", api);

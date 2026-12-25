@@ -1,5 +1,5 @@
-import { trialEnd } from "@connora/shared";
-import { after, changed, notify, requireAdmin } from "../core.ts";
+import { nextPaidUntil, trialEnd } from "@connora/shared";
+import { after, changed, notify, requireAdmin, UserError } from "../core.ts";
 import type { InvestorInput, ProfileInput } from "../inputs.ts";
 import { Charge, Intro, Job, Profile, Project } from "../models.ts";
 
@@ -24,6 +24,18 @@ export async function reviewInvestor(me: string, userId: string, approve: boolea
   await notify(userId, approve
     ? "You're approved as an investor. You can now read funding requests."
     : "Your investor application wasn't approved. You can update it and apply again.", "/app/funding");
+}
+
+/** Until a payment provider is connected, an admin records each month someone has paid for. */
+export async function recordPayment(me: string, email: string) {
+  await requireAdmin(me);
+  const p = await Profile.findOne({ email }).lean();
+  if (!p) throw new UserError("Nobody with that email has finished their profile.");
+  const paidUntil = nextPaidUntil(p);
+  // Guarded by the old date, so two clicks at once add one month, not two.
+  changed(await Profile.findOneAndUpdate({ _id: p._id, paidUntil: p.paidUntil ?? null }, { paidUntil }, after).lean());
+  await notify(p._id, "Your payment was recorded. Thank you!", "/app");
+  return { name: p.name, paidUntil };
 }
 
 /** What any member can see about another. Email and investor details are left out. */

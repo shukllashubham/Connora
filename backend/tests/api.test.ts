@@ -78,3 +78,39 @@ test("bad requests get a clear answer, not a crash", async () => {
   expect((await call("/api/wanted/x/offer", { cookie, method: "POST", body: { connectionId: { $ne: null } } })).status).toBe(400);
   expect(await Profile.countDocuments({ name: "clumsy" })).toBe(1);
 });
+
+test("once a trial ends unpaid, new activity stops until an admin records a payment", async () => {
+  const [me, boss] = [await signUp("lapsed"), await signUp("boss")];
+  const post = (path: string, body?: unknown, cookie = me) => call(path, { cookie, method: "POST", body });
+  const account = { company: "Acme" };
+  const { profile } = await json(call("/api/me", { cookie: me }));
+  expect((await post("/api/accounts", account)).status).toBe(200);
+  await Profile.updateOne({ _id: profile._id }, { trialEndsAt: new Date(Date.now() - 1000) });
+
+  for (const path of ["accounts", "accounts/import", "projects", "proposals/x/accept", "connections/x/request",
+    "wanted", "intros/x/accept-offer", "funding", "funding/x/interest", "me/investor"]) {
+    expect((await post(`/api/${path}`, {})).status, path).toBe(402);
+  }
+  expect((await post("/api/interests/x/answer", { approve: true })).status).toBe(402);
+  // Freelancing and introducing people stay free.
+  for (const path of ["projects/x/proposals", "connections", "wanted/x/offer", "intros/x/accept"]) {
+    expect((await post(`/api/${path}`, {})).status, path).not.toBe(402);
+  }
+  expect((await post("/api/connections/x/active", { active: true })).status).not.toBe(402);
+  // Saying no, agreed work and reading still get through to the usual checks.
+  expect((await post("/api/interests/x/answer", { approve: false })).status).not.toBe(402);
+  expect((await post("/api/intros/x/decline")).status).not.toBe(402);
+  expect((await post("/api/milestones/x/submit", { note: "Done" })).status).not.toBe(402);
+  expect(await json(call("/api/accounts", { cookie: me }))).toHaveLength(1);
+  await call("/api/plan", { cookie: me, method: "PUT", body: { offer: "Scheduling software", problem: "Long waiting times", regions: ["South India"] } });
+  expect((await call("/api/leads", { cookie: me })).status).toBe(200);
+
+  const pay = { email: "Lapsed@example.com" };
+  expect((await post("/api/admin/payments", pay)).status).toBe(404);
+  await Profile.updateOne({ email: "boss@example.com" }, { isAdmin: true });
+  const first = await json(post("/api/admin/payments", pay, boss));
+  expect(new Date(first.paidUntil).getTime()).toBeGreaterThan(Date.now() + 27 * 86_400_000);
+  expect((await post("/api/accounts", account)).status).toBe(200);
+  const second = await json(post("/api/admin/payments", pay, boss));
+  expect(new Date(second.paidUntil).getTime()).toBeGreaterThan(new Date(first.paidUntil).getTime() + 27 * 86_400_000);
+});

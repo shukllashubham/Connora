@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { backend } from "@/lib/backend";
 
 /** Passes sign-in requests to the backend, so its cookies belong to this site and nothing needs cross-site access. */
 async function forward(req: NextRequest) {
@@ -10,7 +11,7 @@ async function forward(req: NextRequest) {
   // The host sets this header itself. Sign-in limits are counted per address.
   headers.set("x-client-ip", req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1");
   const { pathname, search } = req.nextUrl;
-  const res = await fetch(`${process.env.API_URL ?? "http://localhost:4000"}${pathname}${search}`, {
+  const res = await fetch(backend(`${pathname.slice(1)}${search}`), {
     method: req.method, headers, body: req.method === "POST" ? await req.arrayBuffer() : undefined, redirect: "manual", cache: "no-store",
   });
   const answer = new Headers();

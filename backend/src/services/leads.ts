@@ -1,5 +1,5 @@
 import { today } from "@connora/shared";
-import { after, changed, NotFound, people } from "../core.ts";
+import { after, changed, NotFound, people, UserError } from "../core.ts";
 import { together } from "../db.ts";
 import type { AccountInput, PlanInput } from "../inputs.ts";
 import { Account, Connection, Lead, Plan, type Doc } from "../models.ts";
@@ -58,7 +58,12 @@ export async function getAccount(me: string, id: string) {
   return accountView(a);
 }
 
+/** Keeps one person from filling the database. */
+export const MAX_ACCOUNTS = 1000;
+
 export async function addAccounts(me: string, rows: AccountInput[]) {
+  const room = MAX_ACCOUNTS - (await Account.countDocuments({ ownerId: me }));
+  if (rows.length > room) throw new UserError(`You can keep up to ${MAX_ACCOUNTS} accounts. You have room for ${Math.max(0, room)} more.`);
   await Account.insertMany(rows.map((r) => ({ ownerId: me, ...r })));
   return { added: rows.length };
 }
@@ -102,8 +107,8 @@ type LeadView = Pick<Doc<typeof Lead>, "score" | "reasons" | "status"> & {
   account: { id: string; company: string; contactName: string } | null;
 };
 
-export async function listLeads(me: string, view: "today" | "working") {
-  if (view === "today") await fillToday(me);
+export async function listLeads(me: string, view: "today" | "working", active = true) {
+  if (view === "today" && active) await fillToday(me);
   const rows = await Lead.find({ ownerId: me, ...(view === "today" ? { day: today(), status: "new" as const } : { status: { $in: ["working", "won"] as const } }) })
     .sort({ score: -1, day: -1 }).limit(200).lean();
   const ids = rows.map((l) => l.sourceId);

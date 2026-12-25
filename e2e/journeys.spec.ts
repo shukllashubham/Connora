@@ -15,7 +15,8 @@ async function join(browser: Browser, name: string, goal: string, options = {}):
   await page.getByLabel("Headline").fill(`${name}, testing Connora`);
   await page.getByRole("button", { name: "Start using Connora" }).click();
   await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
-  await expect(page.getByText("Free trial: 14 days left")).toBeVisible();
+  const free = ["Earn by introducing people I know", "Find projects and earn"].includes(goal);
+  await expect(page.getByText(free ? "Free for freelancers and introducers" : "Free trial: 14 days left")).toBeVisible();
   return page;
 }
 
@@ -171,6 +172,24 @@ test("a password can be reset only with a valid link", async ({ page }) => {
   await page.getByLabel("Password").fill("another long password");
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+});
+
+test("each point in the header opens its own panel, with a mouse, a keyboard and on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const heading = (name: string) => page.locator("header").getByRole("heading", { name });
+  await page.getByRole("button", { name: "Marketplace" }).hover();
+  await expect(heading("Where Work Gets Done")).toBeVisible();
+  await page.getByRole("button", { name: "Fundraising" }).click();
+  await expect(heading("Where Capital Meets Opportunity")).toBeVisible();
+  await expect(heading("Where Work Gets Done")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(heading("Where Capital Meets Opportunity")).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 750 });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Vision" }).click();
+  await page.locator("header").getByRole("link", { name: "Start your 14-day free trial" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
 });
 
 test("nothing scrolls sideways on a phone", async ({ browser }) => {

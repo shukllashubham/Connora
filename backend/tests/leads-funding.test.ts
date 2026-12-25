@@ -34,6 +34,8 @@ describe("leads", () => {
     await leads.fillToday(me, "2026-01-03");
     const all = await Lead.find({ ownerId: me }).lean();
     expect(new Set(all.map((l) => l.sourceId)).size).toBe(15);
+    const many = Array.from({ length: leads.MAX_ACCOUNTS - 15 }, (_, i) => ({ ...row, company: `More ${i}`, industry: "" as const, size: "" as const }));
+    await expect(leads.addAccounts(me, many)).rejects.toThrow("room for 984 more");
   });
 });
 

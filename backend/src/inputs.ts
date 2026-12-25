@@ -168,6 +168,7 @@ export const listQuery = z.object({
 export type ListQuery = z.output<typeof listQuery>;
 
 export const yesNo = z.object({ approve: z.boolean() });
+export const paymentInput = z.object({ email: z.string({ error: "Email is missing." }).trim().toLowerCase().min(1, "Email is missing.") });
 export const activeInput = z.object({ active: z.boolean() });
 export const offerInput = z.object({ connectionId: z.string("Choose one of your connections.").min(1, "Choose one of your connections.") });
 export const leadInput = z.object({ status: z.enum(["new", "working", "won", "dismissed"]) });
