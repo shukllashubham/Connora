@@ -45,10 +45,20 @@ npm run build && npm run e2e      # whole journeys in a browser (first time: npx
 
 ## Put it online
 
-The backend and frontend deploy separately, for example as two Vercel projects with the root directories `backend` and `frontend`.
-MongoDB must be a replica set, which MongoDB Atlas always is. Set the variables from each `.env.example`, and set
-`NODE_ENV=production` if your host doesn't. The frontend must run where the host sets `x-forwarded-for` itself, as Vercel does,
-because login attempts are limited per address.
+`vercel.json` runs both parts in one Vercel project. The frontend is public, and the backend is private: Vercel gives the frontend its address as `API_URL`.
+Set these variables on the project:
+
+| Variable | Production | Preview (test deployments) |
+| --- | --- | --- |
+| `MONGODB_URI` | yes, from the MongoDB Atlas integration | yes |
+| `BETTER_AUTH_SECRET`, `INTERNAL_KEY` | yes, two long random strings | yes, different ones |
+| `APP_URL` | the public address | not needed |
+| `RESEND_API_KEY`, `EMAIL_FROM` | to send emails | no |
+
+Real data goes in the database `connora`, and test deployments use `connora_preview` on the same free server.
+
+On another host, run the two parts separately with the variables from each `.env.example`. MongoDB must be a replica set, and the
+host must set `x-forwarded-for` itself, because login attempts are limited per address.
 
 ## Decisions to know about
 
