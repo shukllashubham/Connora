@@ -63,6 +63,9 @@ const mark: Part = (home, on, calm) => {
     run();
   });
   on(hero, "pointerleave", rest);
+  // Clicking into the email box turns it to the sign-up form. Someone logged in has no form.
+  const form = home.querySelector(".trial-form");
+  if (form) on(form, "focusin", () => { wantAngle = 2.7; wantOut = 26; run(); });
   on(logo, "click", () => { out = 60; angle -= 2.4; rest(); });
   run();
   return () => cancelAnimationFrame(frame);
