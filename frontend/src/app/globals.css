@@ -58,8 +58,26 @@
 @keyframes rise { from { transform: scaleY(0); } }
 @keyframes sweep { from { transform: rotate(-322deg); } }
 
-.art-dark, a:hover > .art { --acc: #5fa6c9; --soft: #3b465c; }
+.theme-page:not(.is-in) .art * { animation: none; } /* drawings on the home page start when their section comes into view */
+[data-theme="ink"] .art, a:hover > .art { --acc: #5fa6c9; --soft: #3b465c; }
+
+[data-theme="blue"] .art { --acc: #8fc3de; --soft: #4a7a95; }
+
+/* ---------- home page: each section, and the header above it, share one set of colours ---------- */
+[data-theme] { --bg: #fff; --fg: var(--color-ink); --text: var(--color-soft); --mark: var(--color-brand); --rule: var(--color-line); background: var(--bg); color: var(--text); }
+[data-theme="wash"] { --bg: #eef3f7; --rule: #d5dfe8; }
+[data-theme="ink"] { --bg: var(--color-ink); --fg: #fff; --text: #c6cfdd; --mark: #8fc3de; --rule: #2b3449; }
+[data-theme="blue"] { --bg: var(--color-brand); --fg: #fff; --text: #dbe8f0; --mark: #b9dcee; --rule: #3b6c88; }
+:is([data-theme="ink"], [data-theme="blue"]) :focus-visible { outline-color: #8fc3de; }
+header[data-theme] { transition: background-color .35s ease, border-color .35s ease; }
+.theme-page h2, .theme-page .art { color: var(--fg); }
+html:has(.theme-page) { scroll-padding-top: 76px; scroll-behavior: smooth; }
+@media (min-width: 1000px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html:has(.theme-page) { scroll-snap-type: y proximity; }
+  .theme-page { scroll-snap-align: start; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  html:has(.theme-page) { scroll-behavior: auto; }
 }

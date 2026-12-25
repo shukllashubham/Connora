@@ -9,7 +9,7 @@ import { readList } from "@/lib/paging";
 import { get, query } from "@/lib/api";
 import { requireMe } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Leads" };
+export const metadata: Metadata = { title: "GTM intelligence" };
 
 export default async function Leads({ searchParams }: PageProps<"/app/leads">) {
   await requireMe();
@@ -17,7 +17,7 @@ export default async function Leads({ searchParams }: PageProps<"/app/leads">) {
   const { plan } = await get<PlanAnswer>("/plan");
   return (
     <>
-      <PageHead title="Leads" action={<Link href="/app/leads/accounts/new" className="btn-quiet">Add an account</Link>}>
+      <PageHead title="GTM intelligence" action={<Link href="/app/leads/accounts/new" className="btn-quiet">Add an account</Link>}>
         Up to ten new leads a day that fit your ideal customer, from the people introducers can reach and your own accounts.
       </PageHead>
       <Tabs current={view} items={[

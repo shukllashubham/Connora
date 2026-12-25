@@ -45,8 +45,8 @@ export async function publicProfile(id: string) {
   const [jobs, intros] = await Promise.all([
     Job.countDocuments({ freelancerId: id, status: "completed" }), Intro.countDocuments({ introducerId: id, status: "confirmed" }),
   ]);
-  const { name, headline, bio, location, company, website, linkedin, skills, hourlyRate } = p;
-  return { id, name, headline, bio, location, company, website, linkedin, skills, hourlyRate, jobs, intros };
+  const { name, role, headline, bio, location, company, website, linkedin, skills, hourlyRate } = p;
+  return { id, name, role, headline, bio, location, company, website, linkedin, skills, hourlyRate, jobs, intros };
 }
 
 export async function adminOverview(me: string) {

@@ -11,7 +11,7 @@ describe("inputs", () => {
     for (const bad of ["", "-5", "1e9", "12.345", "abc", "0"]) expect(rupeeInput("Fee").safeParse(bad).success).toBe(false);
   });
   test("links that could run script are refused", () => {
-    const ok = { headline: "x", goals: ["hire"] };
+    const ok = { role: "Founder", headline: "x", goals: ["hire"] };
     expect(profileInput.safeParse({ ...ok, website: "javascript:alert(1)//https://a.b" }).success).toBe(false);
     expect(profileInput.parse({ ...ok, website: "" }).website).toBeNull();
     expect(profileInput.parse({ ...ok, website: "https://a.in" }).website).toBe("https://a.in");

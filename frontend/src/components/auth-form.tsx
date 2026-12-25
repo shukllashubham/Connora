@@ -8,12 +8,23 @@ import { authClient } from "@/lib/auth-client";
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {
   "sign-in": { title: "Welcome back.", text: "Pick up where you left off.", button: "Log in" },
-  "sign-up": { title: "Start your 14-day free trial", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people stay free.`, button: "Create account" },
+  "sign-up": { title: "Try Connora free for 14 days", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people stay free.`, button: "Create account" },
   forgot: { title: "Reset your password", text: "We'll email you a link to choose a new one.", button: "Send me a link" },
   reset: { title: "Choose a new password", text: "You'll be logged out everywhere else.", button: "Save password" },
 };
 
-export function AuthForm({ mode, token, heading: Heading = "h1" }: { mode: Mode; token?: string; heading?: "h1" | "h2" }) {
+/** Sign-up and login in one card, for the home page. Sign-up comes first. */
+export function HomeAuth() {
+  const [mode, setMode] = useState<Mode>("sign-up");
+  return <AuthForm key={mode} mode={mode} heading="h2" onSwitch={setMode} />;
+}
+
+export function AuthForm({ mode, token, heading: Heading = "h1", onSwitch }: {
+  mode: Mode; token?: string; heading?: "h1" | "h2"; onSwitch?: (mode: Mode) => void;
+}) {
+  const to = (target: "sign-in" | "sign-up", text: string) => onSwitch
+    ? <button type="button" className="link" onClick={() => onSwitch(target)}>{text}</button>
+    : <Link className="link" href={`/${target}`}>{text}</Link>;
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,8 +71,8 @@ export function AuthForm({ mode, token, heading: Heading = "h1" }: { mode: Mode;
         </form>
       )}
       <p className="mt-6 text-soft">
-        {mode === "sign-in" && <>New to Connora? <Link className="link" href="/sign-up">Start your free trial</Link><br /><Link className="link" href="/forgot">Forgot your password?</Link></>}
-        {mode === "sign-up" && <>Already have an account? <Link className="link" href="/sign-in">Log in</Link></>}
+        {mode === "sign-in" && <>New to Connora? {to("sign-up", "Start your free trial")}<br /><Link className="link" href="/forgot">Forgot your password?</Link></>}
+        {mode === "sign-up" && <>Already have an account? {to("sign-in", "Log in")}</>}
         {(mode === "forgot" || mode === "reset") && <Link className="link" href="/sign-in">Back to log in</Link>}
       </p>
     </>

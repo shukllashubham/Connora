@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOALS, INDUSTRIES, parseIst, REGIONS, SIZES, STAGES, type Goal } from "@connora/shared";
+import { GOALS, INDUSTRIES, parseIst, REGIONS, ROLES, SIZES, STAGES, type Goal } from "@connora/shared";
 
 const text = (label: string, max: number, min = 1) =>
   z.string({ error: `${label} is missing.` }).trim()
@@ -37,6 +37,7 @@ const size = z.enum(SIZES, "Choose a company size.");
 const region = z.enum(REGIONS, "Choose a region.");
 
 export const profileInput = z.object({
+  role: z.enum(ROLES, "Choose what you do."),
   headline: text("Your headline", 120),
   bio: optional("Your bio", 2000),
   location: optional("Location", 100),

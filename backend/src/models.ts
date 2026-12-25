@@ -24,7 +24,7 @@ function model<S extends Schema>(name: string, schema: S): Model<InferSchemaType
 
 /** _id is the user's id from sign-in. Name and email are copied here so lists don't need the auth tables. */
 const profile = new Schema({
-  _id: must, name: must, email: must, headline: must, bio: text, location: text, company: text,
+  _id: must, name: must, email: must, role: text, headline: must, bio: text, location: text, company: text,
   website: link, linkedin: link, skills: list, hourlyRate: { type: Number, default: null }, goals: list,
   investorStatus: one(["none", "pending", "approved", "rejected"], "none"), investorNote: text,
   isAdmin: { type: Boolean, default: false, required: true }, trialEndsAt: { type: Date, required: true },

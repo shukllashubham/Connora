@@ -1,7 +1,7 @@
 "use server";
 
 import type { ThreadKind } from "@connora/backend/types";
-import { showTime } from "@connora/shared";
+import { SALES_ROLES, showTime } from "@connora/shared";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { send } from "@/lib/api";
@@ -33,7 +33,7 @@ const key = encodeURIComponent;
 
 /* Profile */
 export const saveProfile = async (first: boolean, _: S, data: FormData) =>
-  change("PUT", "/me", read(data, ["goals"]), first ? { to: "/app" } : { ok: "Saved." });
+  change("PUT", "/me", read(data, ["goals"]), first ? { to: SALES_ROLES.some((r) => r === data.get("role")) ? "/app/leads" : "/app" } : { ok: "Saved." });
 export const applyAsInvestor = async (_: S, data: FormData) => post("/me/investor", read(data));
 export const reviewInvestor = async (id: string, approve: boolean) => post(`/admin/investors/${key(id)}`, { approve });
 

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const items = [
   ["/app", "Home"], ["/app/introductions", "Introductions"], ["/app/projects", "Projects"], ["/app/work", "My work"],
-  ["/app/leads", "Leads"], ["/app/funding", "Funding"], ["/app/money", "Money"],
+  ["/app/leads", "GTM intelligence"], ["/app/funding", "Funding"], ["/app/money", "Money"],
 ] as const;
 
 export function Nav({ admin }: { admin: boolean }) {

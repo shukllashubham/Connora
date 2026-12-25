@@ -9,6 +9,7 @@ import { requireMe } from "@/lib/session";
 export const metadata: Metadata = { title: "Home" };
 
 const starts: Record<Goal, { href: string; label: string; text: string }> = {
+  gtm: { href: "/app/leads", label: "Find target accounts", text: "Describe your ideal customer and get up to ten matching prospects a day, with account notes." },
   sell: { href: "/app/introductions", label: "Meet a decision maker", text: "Browse the people introducers can reach, or say who you want to meet." },
   introduce: { href: "/app/introductions/connect", label: "Add a connection", text: "List someone you can introduce and set your commission." },
   hire: { href: "/app/projects/new", label: "Post a project", text: "Describe the deliverables, budget and deadline." },

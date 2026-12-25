@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 const run = Date.now();
 
-async function join(browser: Browser, name: string, goal: string, options = {}): Promise<Page> {
+async function join(browser: Browser, name: string, goal: string, options = {}, role = "Founder"): Promise<Page> {
   const page = await (await browser.newContext(options)).newPage();
   await page.goto("/trial");
   await expect(page).toHaveURL(/\/sign-up$/);
@@ -11,10 +11,11 @@ async function join(browser: Browser, name: string, goal: string, options = {}):
   await page.getByLabel("Email").fill(`${name.toLowerCase()}-${run}@example.com`);
   await page.getByLabel("Password").fill("a long password");
   await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Which describes you best?").selectOption(role);
   await page.getByLabel(goal).check();
   await page.getByLabel("Headline").fill(`${name}, testing Connora`);
   await page.getByRole("button", { name: "Start using Connora" }).click();
-  await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: role === "Account executive" ? "GTM intelligence" : `Hello, ${name}` })).toBeVisible();
   const free = ["Earn by introducing people I know", "Find projects and earn"].includes(goal);
   await expect(page.getByText(free ? "Free for freelancers and introducers" : "Free trial: 14 days left")).toBeVisible();
   return page;
@@ -131,9 +132,9 @@ test("a project goes from post to approved work", async ({ browser }) => {
   await expect(outsider.getByText("We couldn't find that page")).toBeVisible();
 });
 
-test("a plan and an imported list turn into leads", async ({ browser }) => {
-  const page = await join(browser, "Sana", "Reach decision makers");
-  await page.goto("/app/leads/plan");
+test("a salesperson lands on GTM intelligence, and a plan and an imported list turn into leads", async ({ browser }) => {
+  const page = await join(browser, "Sana", "Find my next customers", {}, "Account executive");
+  await page.getByRole("link", { name: "Write your plan" }).click();
   await page.getByLabel("What do you sell?").fill("Scheduling software");
   await page.getByLabel("What problem does it solve?").fill("Long waiting times");
   await page.getByLabel("Logistics").check();
@@ -158,6 +159,7 @@ test("private pages need an account, and logging in works from the home screen",
   const me = await join(browser, "Lena", "Raise money for my company");
   await me.getByRole("button", { name: "Log out" }).click();
   await expect(me.getByRole("heading", { level: 1 })).toContainText("where business gets connected");
+  await me.getByRole("main").getByRole("button", { name: "Log in" }).click();
   await me.getByLabel("Email").fill(`lena-${run}@example.com`);
   await me.getByLabel("Password").fill("wrong password");
   await me.getByRole("button", { name: "Log in" }).click();
@@ -174,22 +176,27 @@ test("a password can be reset only with a valid link", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
 });
 
-test("each point in the header opens its own panel, with a mouse, a keyboard and on a phone", async ({ page }) => {
+test("the header follows the page, and the trial starts from the home page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const heading = (name: string) => page.locator("header").getByRole("heading", { name });
-  await page.getByRole("button", { name: "Marketplace" }).hover();
-  await expect(heading("Where Work Gets Done")).toBeVisible();
-  await page.getByRole("button", { name: "Fundraising" }).click();
-  await expect(heading("Where Capital Meets Opportunity")).toBeVisible();
-  await expect(heading("Where Work Gets Done")).toBeHidden();
-  await page.keyboard.press("Escape");
-  await expect(heading("Where Capital Meets Opportunity")).toBeHidden();
+  const header = page.locator("header").first();
+  await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(5);
+  for (const [name, theme] of [["Marketplace", "ink"], ["Network", "wash"], ["GTM intelligence", "blue"], ["Fundraising", "white"], ["Vision", "ink"]] as const) {
+    await header.getByRole("link", { name }).click();
+    await expect(header.getByRole("link", { name })).toHaveAttribute("aria-current", "true");
+    await expect(header).toHaveAttribute("data-theme", theme);
+  }
+  await expect(page.locator("#network").getByRole("heading", { name: "Where Talent Builds Its Own Opportunities" })).toHaveCount(1);
   await page.setViewportSize({ width: 375, height: 750 });
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Vision" }).click();
-  await page.locator("header").getByRole("link", { name: "Start your 14-day free trial" }).click();
-  await expect(page).toHaveURL(/\/sign-up$/);
+  await header.getByRole("link", { name: "Fundraising" }).click();
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible(); // it closed again
+  await header.getByRole("link", { name: "Free trial" }).click();
+  await page.getByLabel("Your name").fill("Homa");
+  await page.getByLabel("Email").fill(`homa-${run}@example.com`);
+  await page.getByLabel("Password").fill("a long password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome, Homa" })).toBeVisible();
 });
 
 test("nothing scrolls sideways on a phone", async ({ browser }) => {

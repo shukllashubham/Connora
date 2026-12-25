@@ -23,7 +23,7 @@ async function signUp(name: string, profile = true) {
   const res = await call("/api/auth/sign-up/email", { method: "POST", body: { name, email: `${name}@example.com`, password: "a long password" } });
   expect(res.status).toBe(200);
   const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  if (profile) expect((await call("/api/me", { cookie, method: "PUT", body: { headline: "Hi", goals: ["hire"] } })).status).toBe(200);
+  if (profile) expect((await call("/api/me", { cookie, method: "PUT", body: { role: "Account executive", headline: "Hi", goals: ["hire"] } })).status).toBe(200);
   return cookie;
 }
 
@@ -32,7 +32,7 @@ test("signing up starts a 14-day trial, and saving the profile again doesn't ext
   const { profile } = await json(call("/api/me", { cookie }));
   const user = await mongoose.connection.collection("user").findOne({ email: "trial@example.com" });
   expect(new Date(profile.trialEndsAt).getTime() - user!.createdAt.getTime()).toBe(TRIAL_DAYS * 86_400_000);
-  await call("/api/me", { cookie, method: "PUT", body: { headline: "New", goals: ["hire"], trialEndsAt: "2099-01-01", isAdmin: true, investorStatus: "approved" } });
+  await call("/api/me", { cookie, method: "PUT", body: { role: "Founder", headline: "New", goals: ["hire"], trialEndsAt: "2099-01-01", isAdmin: true, investorStatus: "approved" } });
   const again = (await json(call("/api/me", { cookie }))).profile;
   expect(again).toMatchObject({ headline: "New", trialEndsAt: profile.trialEndsAt, isAdmin: false, investorStatus: "none" });
 });

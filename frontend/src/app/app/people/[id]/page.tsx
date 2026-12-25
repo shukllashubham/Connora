@@ -12,6 +12,7 @@ export default async function PersonPage({ params }: PageProps<"/app/people/[id]
   const { id } = await params;
   const p = await get<Person>(`/people/${encodeURIComponent(id)}`);
   const facts: [string, React.ReactNode][] = [["Jobs finished", p.jobs], ["Introductions made", p.intros]];
+  if (p.role && p.role !== "Something else") facts.unshift(["Works as", p.role]);
   if (p.company) facts.push(["Company", p.company]);
   if (p.location) facts.push(["City", p.location]);
   if (p.hourlyRate) facts.push(["Hourly rate", rupees(p.hourlyRate)]);
