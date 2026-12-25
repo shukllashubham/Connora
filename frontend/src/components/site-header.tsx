@@ -6,7 +6,7 @@ import { home } from "@/content/home";
 
 /** Follows the page: it highlights the section on screen and takes its colours. The links work without this too. */
 export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: React.ReactNode }) {
-  const [current, setCurrent] = useState<{ id: string; theme: string }>({ id: "", theme: "white" });
+  const [current, setCurrent] = useState<{ id: string; theme: string }>({ id: "", theme: "ink" });
   const [menu, setMenu] = useState(false);
   const root = useRef<HTMLElement>(null);
   const here = home.points.find((p) => p.id === current.id);
@@ -44,7 +44,7 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
   return (
     <header ref={root} data-theme={current.theme} className="sticky top-0 z-10 border-b border-(--rule)"
       onKeyDown={(e) => { if (e.key === "Escape") setMenu(false); }}>
-      <div className="mx-auto flex min-h-19 max-w-6xl items-center gap-2 px-5 text-(--fg) sm:px-8">
+      <div className="mx-auto flex min-h-19 max-w-310 items-center gap-2 px-5 text-(--fg) sm:px-8">
         <div className={here ? "max-sm:hidden" : ""}>{brand}</div>
         {here && <span aria-hidden="true" className="min-w-0 truncate font-display font-semibold sm:hidden">{here.nav}</span>}
         <nav id="points" aria-label="What Connora does"

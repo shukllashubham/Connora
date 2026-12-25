@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 const run = Date.now();
 
@@ -192,7 +192,7 @@ test("the header follows the page, and the trial starts from the home page", asy
   await page.goto("/");
   const header = page.locator("header").first();
   await expect(header.getByRole("navigation").getByRole("link")).toHaveCount(5);
-  for (const [name, theme] of [["Marketplace", "ink"], ["Network", "wash"], ["GTM intelligence", "blue"], ["Fundraising", "white"], ["Vision", "ink"]] as const) {
+  for (const [name, theme] of [["Marketplace", "white"], ["Network", "sky"], ["GTM intelligence", "blue"], ["Fundraising", "coral"], ["Vision", "ink"]] as const) {
     await header.getByRole("link", { name }).click();
     await expect(header.getByRole("link", { name })).toHaveAttribute("aria-current", "true");
     await expect(header).toHaveAttribute("data-theme", theme);
@@ -212,6 +212,35 @@ test("the header follows the page, and the trial starts from the home page", asy
   await page.getByLabel("Password").fill("a long password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Homa" })).toBeVisible();
+});
+
+test("the examples on the home page work, also after coming back to it", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  await page.goto("/");
+  for (const visit of [1, 2]) {
+    const [job, link, gtm, deck] = ["job", "link", "gtm", "deck"].map((d) => page.locator(`[data-demo="${d}"]`)) as [Locator, Locator, Locator, Locator];
+    for (const t of ["Working build", "Testing and fixes", "Launch and handover"]) await job.getByLabel(t).check();
+    await expect(job.getByText("Delivered")).toBeVisible();
+    await link.getByRole("slider").fill("100");
+    await expect(link.getByText("Connected")).toBeVisible();
+    await expect(page.locator(".week-grid button")).toHaveCount(18);
+    await page.getByRole("button", { name: "Mon evening" }).click();
+    await expect(page.getByText("7 sessions this week")).toBeVisible();
+    await gtm.getByRole("button", { name: "Fintech" }).click();
+    await expect(gtm.locator(".radar button:enabled")).toHaveCount(10);
+    await expect(gtm.getByText("These companies are invented")).toBeVisible();
+    await gtm.getByRole("button", { name: "Next prospect (1 of 10)" }).click();
+    await expect(gtm.getByRole("button", { name: "Next prospect (2 of 10)" })).toBeFocused();
+    for (const act of ["Connect", "Pass", "Connect"]) await deck.getByRole("button", { name: act }).click();
+    await expect(deck.getByText("You connected with 2 founders.")).toBeVisible();
+    if (visit === 1) {
+      await page.locator("header").getByRole("link", { name: "Log in" }).click();
+      await page.getByRole("link", { name: "Connora" }).first().click();
+      await expect(job).toBeVisible();
+    }
+  }
+  expect(problems).toEqual([]);
 });
 
 test("Google and LinkedIn are one click away on every login and sign-up form", async ({ page }) => {

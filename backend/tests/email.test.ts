@@ -101,4 +101,7 @@ test("someone logged in can connect a LinkedIn account that uses another email",
   expect(back.headers.get("location")).toMatch(/\/app\/settings$/);
   const user = await mongoose.connection.collection("user").findOne({ email });
   expect(await mongoose.connection.collection("account").countDocuments({ userId: user!._id, providerId: "linkedin", accountId: "9" })).toBe(1);
+  // Nothing that could act on someone's Google or LinkedIn account is kept.
+  const kept = await mongoose.connection.collection("account").find({ providerId: "linkedin" }).toArray();
+  expect(kept.map((a) => [a.accessToken ?? null, a.refreshToken ?? null, a.idToken ?? null])).toEqual(kept.map(() => [null, null, null]));
 });

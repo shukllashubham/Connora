@@ -3,92 +3,92 @@ import Link from "next/link";
 import { Art } from "@/components/art";
 import { HomeAuth } from "@/components/auth-form";
 import { Brand } from "@/components/brand";
+import { demos } from "@/components/home-demos";
+import { HomeStage } from "@/components/home-stage";
 import { SiteHeader } from "@/components/site-header";
 import { home } from "@/content/home";
 import { signInProviders } from "@/lib/providers";
 import { getMe } from "@/lib/session";
+import "./home.css";
 
-type Part = { label: string; promise: string; text: readonly string[]; small?: boolean };
-const Copy = ({ label, promise, text, small }: Part) => (
-  <>
-    <p className="font-medium text-(--mark)">{label}</p>
-    <h2 className={`mt-2 leading-[1.12] ${small ? "max-w-[26ch] text-[clamp(1.5rem,3.2vw,2.25rem)]" : "max-w-[18ch] text-[clamp(1.75rem,4.6vw,3.1rem)]"}`}>{promise}</h2>
-    {text.map((t) => <p key={t} className="mt-4 max-w-[58ch]">{t}</p>)}
-  </>
+type Part = { label: string; promise: string; text: readonly string[]; cta: "trial" | "free" | "none"; signedIn: boolean; children?: React.ReactNode };
+const Copy = ({ label, promise, text, cta, signedIn, children }: Part) => (
+  <div className="page-copy">
+    {children}
+    <p className="label">{label}</p>
+    <h2>{promise}</h2>
+    {text.map((t) => <p key={t}>{t}</p>)}
+    {cta !== "none" && (signedIn ? <Link className="cta page-cta" href="/app">Open Connora</Link> : <a className="cta page-cta" href="#trial">{cta === "free" ? home.getFree : home.trial}</a>)}
+  </div>
 );
 
 export default async function Home() {
   const me = await getMe();
+  const signedIn = Boolean(me);
   return (
     <>
-      <SiteHeader signedIn={Boolean(me)} brand={<Brand />} />
-      <main>
-        <section className="is-in mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-            <div>
-              <h1 className="text-[clamp(1.9rem,4.4vw,3.1rem)] leading-[1.08] tracking-[-0.03em]">{home.headline}</h1>
-              <p className="mt-5 max-w-[50ch] text-lg text-soft">{home.lede}</p>
-              <a href="#how" className="link mt-5 inline-flex min-h-11 items-center">{home.how}</a>
+      <SiteHeader signedIn={signedIn} brand={<Brand />} />
+      <HomeStage>
+        <section className="hero" data-theme="ink">
+          <canvas className="scene" aria-hidden="true" />
+          <div className="wrap hero-inner">
+            <div className="hero-lead">
+              <p className="eyebrow">{home.eyebrow}</p>
+              <h1>{home.headline}</h1>
+              <p className="lede">{home.lede}</p>
+              <a className="text-link inline-flex min-h-11 items-center underline" href="#how">{home.how}</a>
             </div>
-            <div id="trial" className="scroll-mt-6 rounded-2xl border border-line p-6 shadow-[0_18px_44px_rgb(33_85_114/.13)] sm:p-8">
+            <div id="trial" className="trial">
               {me ? (
-                <><h2 className="text-2xl">Welcome back, {me.name}</h2><p className="mt-2 mb-6 text-soft">Pick up where you left off.</p><Link href="/app" className="btn w-full">Open Connora</Link></>
+                <><h2 className="text-2xl text-ink">Welcome back, {me.name}</h2><p className="mt-2 mb-6 text-soft">Pick up where you left off.</p><Link href="/app" className="btn w-full">Open Connora</Link></>
               ) : (
                 <>
                   <HomeAuth providers={await signInProviders()} />
-                  <p className="mt-4 border-t border-line pt-4 text-sm text-soft"><strong className="text-ink">Free access</strong> {home.free}</p>
+                  <p className="trial-free mt-4"><strong>Free access</strong> {home.free}</p>
                 </>
               )}
             </div>
           </div>
-          <p className="mt-14 max-w-[62ch] font-medium">{home.platform}</p>
-          <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
-            {home.points.map((p, i) => (
-              <li key={p.id} className="last:max-md:col-span-2">
-                <a href={`#${p.id}`} className="group block h-full rounded-[14px] border border-line bg-white p-3.5 text-sm font-semibold transition-colors hover:bg-ink hover:text-white">
-                  <Art name={p.id} className="mx-auto mb-3 max-md:max-w-40" />
-                  <span className="mr-2 text-brand group-hover:text-[#8fc3de]">{i + 1}</span>{"tile" in p ? p.tile : p.name}
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
 
+        <nav className="ribbon" aria-label="Explore Connora">
+          <div className="wrap"><p className="platform-intro">{home.platform}</p></div>
+          <ul>
+            {home.points.map((p) => <li key={p.id} data-theme={p.theme}><a href={`#${p.id}`}><Art name={p.id} /><span>{"tile" in p ? p.tile : p.name}</span></a></li>)}
+          </ul>
+        </nav>
+
         {home.points.map((p, i) => {
-          const main = { label: `${i + 1}. ${p.name}`, promise: p.promise, text: p.text };
+          const main = { label: `${i + 1}. ${p.name}`, promise: p.promise, text: p.text, cta: p.cta, signedIn };
           return (
-            <section key={p.id} id={p.id} data-theme={p.theme} className="theme-page grid min-h-[calc(100svh-76px)] items-center py-12">
+            <section key={p.id} id={p.id} data-theme={p.theme} className="page">
               {"also" in p ? (
-                <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-(--rule)">
-                  <div className="md:pr-12"><Art name={p.id} className="mb-6 max-w-50 md:max-w-68" /><Copy {...main} small /></div>
-                  <div className="md:pl-12"><Art name="independent" className="mb-6 max-w-50 md:max-w-68" /><Copy label={p.also.name} promise={p.also.promise} text={[p.also.text]} small /></div>
+                <div className="wrap page-pair">
+                  <Copy {...main}>{demos[p.id]}</Copy>
+                  <Copy label={p.also.name} promise={p.also.promise} text={[p.also.text]} cta={p.cta} signedIn={signedIn}>{demos.independent}</Copy>
                 </div>
-              ) : (
-                <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-5 sm:px-8 md:grid-cols-2 md:gap-16">
-                  <Art name={p.id} className={`max-w-70 md:max-w-none ${p.id === "gtm" ? "" : "md:order-1"}`} />
-                  <div><Copy {...main} small={p.id === "vision"} /></div>
-                </div>
-              )}
+              ) : <div className="wrap page-inner"><Copy {...main} />{demos[p.id]}</div>}
             </section>
           );
         })}
 
-        <section id="how" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
+        <section id="how" className="wrap py-16 lg:py-24">
           <h2 className="text-3xl sm:text-4xl">{home.howTitle}</h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
-            {home.steps.map(([t, d]) => <li key={t} className="border-t-4 border-brand pt-4"><h3 className="text-xl">{t}</h3><p className="mt-2 text-soft">{d}</p></li>)}
+          <ol className="steps mt-10">
+            {home.steps.map(([t, d]) => <li key={t}><h3 className="text-xl">{t}</h3><p className="mt-2 text-soft">{d}</p></li>)}
           </ol>
         </section>
 
-        <section data-theme="ink">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-            <h2 className="text-3xl text-white sm:text-4xl">{home.closing}</h2>
-            <p className="mt-3 text-lg">{home.closingText} Then {rupees(MONTHLY_PRICE)} per user a month.</p>
-            <Link href={me ? "/app" : "/trial"} prefetch={false} className="mt-6 inline-flex min-h-13 items-center rounded-[10px] bg-white px-6 font-medium text-ink hover:bg-wash">{me ? "Open Connora" : home.trial}</Link>
+        <section className="closing" data-theme="ink">
+          <svg className="big-ring" viewBox="0 0 200 200" aria-hidden="true"><path d="M172.02 83A74 74 0 1 0 172.02 117L136.21 117A40 40 0 1 1 136.21 83Z" /><rect x="136.21" y="83" width="35.81" height="34" /></svg>
+          <div className="wrap">
+            <h2>{home.closing}</h2>
+            <p>{home.closingText} Then {rupees(MONTHLY_PRICE)} per user a month.</p>
+            <Link href={me ? "/app" : "/trial"} prefetch={false} className="cta coral-cta">{me ? "Open Connora" : home.trial}</Link>
           </div>
         </section>
-      </main>
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10 text-soft sm:px-8">
+      </HomeStage>
+      <footer className="mx-auto flex max-w-310 flex-wrap items-center justify-between gap-4 px-5 py-10 text-soft sm:px-8">
         <Brand /><p className="max-w-[60ch]">{home.footer}</p>
       </footer>
     </>
