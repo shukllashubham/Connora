@@ -41,6 +41,7 @@ export const createAuth = () => betterAuth({
   },
   emailVerification: {
     sendOnSignUp: emailEnabled(),
+    sendOnSignIn: emailEnabled(), // a new link for anyone who lost the first one, or joined before emails worked
     autoSignInAfterVerification: true,
     sendVerificationEmail: ({ user, url }) =>
       sendEmail(user.email, "Confirm your email for Connora", `Welcome to Connora. Open this link to confirm your email:\n\n${url}`),

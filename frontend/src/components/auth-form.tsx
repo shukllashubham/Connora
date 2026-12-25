@@ -42,7 +42,8 @@ export function AuthForm({ mode, token, heading: Heading = "h1", onSwitch }: {
         : mode === "sign-up" ? await authClient.signUp.email({ name: get("name"), email, password, callbackURL: "/app" })
         : mode === "forgot" ? await authClient.requestPasswordReset({ email, redirectTo: "/reset" })
         : await authClient.resetPassword({ newPassword: password, token: token ?? "" });
-      if (failed) setError(failed.message ?? "That didn't work. Try again.");
+      if (failed?.code === "EMAIL_NOT_VERIFIED") setDone("Confirm your email first. We've just sent you a new link.");
+      else if (failed) setError(failed.message ?? "That didn't work. Try again.");
       else if (mode === "forgot") setDone("If that email has an account, a link is on its way.");
       else if (mode === "reset") setDone("Your password is saved. You can log in now.");
       else if (mode === "sign-up" && !(result as { token?: string | null })?.token) setDone("Check your email and open the link to confirm your account.");

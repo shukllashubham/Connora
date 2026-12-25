@@ -53,7 +53,8 @@ Set these variables on the project:
 | `MONGODB_URI` | yes, from the MongoDB Atlas integration | yes |
 | `BETTER_AUTH_SECRET`, `INTERNAL_KEY` | yes, two long random strings | yes, different ones |
 | `APP_URL` | the public address | not needed |
-| `RESEND_API_KEY`, `EMAIL_FROM` | to send emails | no |
+| `RESEND_API_KEY` | to send emails, from the Resend integration | yes |
+| `EMAIL_FROM` | only once Resend has verified the domain | same |
 
 Real data goes in the database `connora`, and test deployments use `connora_preview` on the same free server.
 
