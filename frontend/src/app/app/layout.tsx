@@ -1,4 +1,4 @@
-import { trialDaysLeft } from "@connora/shared";
+import { MONTHLY_PRICE, rupees, trialDaysLeft } from "@connora/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
@@ -19,6 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Nav admin={me.profile.isAdmin} />
         <p className="mx-5 mb-3 text-sm text-soft lg:mt-6 lg:mb-0">
           {days > 0 ? `Free trial: ${days} ${days === 1 ? "day" : "days"} left` : "Your free trial has ended"}
+          <span className="block">{days > 0 ? "Then " : "Connora costs "}{rupees(MONTHLY_PRICE)} a month</span>
         </p>
         <div className="flex flex-wrap px-3 pb-2 lg:mt-auto lg:flex-col lg:px-4 lg:pb-6">
           <Link href="/app/notifications" className="flex min-h-11 items-center gap-2 px-3 font-medium text-soft hover:text-ink">

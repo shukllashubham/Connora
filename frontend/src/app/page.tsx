@@ -1,3 +1,4 @@
+import { MONTHLY_PRICE, rupees } from "@connora/shared";
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { Brand } from "@/components/brand";
@@ -32,6 +33,7 @@ export default async function Home() {
                 <Link href={me ? "/app" : "/trial"} prefetch={false} className="inline-flex min-h-13 items-center rounded-[10px] bg-white px-6 font-medium text-ink hover:bg-wash">{me ? "Open Connora" : home.trial}</Link>
                 <a href="#how" className="inline-flex min-h-13 items-center rounded-[10px] border border-white/60 px-6 font-medium hover:border-white">{home.how}</a>
               </div>
+              {!me && <p className="mt-4 text-white/90">Then {rupees(MONTHLY_PRICE)} per user a month.</p>}
             </div>
             <div className="rounded-2xl bg-white p-6 text-ink sm:p-8">
               {me ? (

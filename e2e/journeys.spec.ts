@@ -6,6 +6,7 @@ async function join(browser: Browser, name: string, goal: string, options = {}):
   const page = await (await browser.newContext(options)).newPage();
   await page.goto("/trial");
   await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByText("₹2,000 per user a month")).toBeVisible();
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email").fill(`${name.toLowerCase()}-${run}@example.com`);
   await page.getByLabel("Password").fill("a long password");

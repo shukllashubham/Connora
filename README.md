@@ -54,7 +54,8 @@ because login attempts are limited per address.
 
 - **Money** is stored in paise. What Connora keeps is set in `shared/src/money.ts`: 10% of project work and 20% of introduction commission. These are starting guesses.
 - **No payments yet.** People pay each other directly and record it. `backend/src/services/charges.ts` is where a payment provider would plug in.
-- **Trial.** Every account gets 14 days, shown in the menu. Nothing is locked when it ends, because there is no paid plan yet.
+- **Trial.** Every account gets 14 days, shown in the menu. After that Connora costs ₹2,000 per user a month
+  (`MONTHLY_PRICE` in `shared/src/trial.ts`). Nothing is charged or locked yet, because subscriptions aren't built.
 - **A contact's name is private** until the introducer records that they agreed to the meeting.
 - **No commission on investor introductions,** and funding requests are visible only to approved investors. Get legal advice on Indian securities rules before opening this to the public.
 - **Leads come from Connora's own network** and the accounts people add. No outside data provider is connected.
