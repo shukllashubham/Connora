@@ -17,6 +17,7 @@ import * as leads from "./services/leads.ts";
 import * as messages from "./services/messages.ts";
 import * as profiles from "./services/profiles.ts";
 import * as projects from "./services/projects.ts";
+import * as research from "./services/research.ts";
 
 let auth: Auth | undefined;
 async function getAuth() {
@@ -150,6 +151,7 @@ api.get("/accounts", route((me) => leads.listAccounts(me)));
 api.post("/accounts", starts, route((me, req) => leads.addAccounts(me, [read(inputs.accountInput, req.body)])));
 api.post("/accounts/import", starts, route((me, req) => leads.addAccounts(me, readAccounts(read(inputs.csvInput, req.body).csv))));
 api.get("/accounts/:id", route((me, req) => leads.getAccount(me, req.params.id)));
+api.post("/accounts/:id/research", starts, route((me, req) => research.researchAccount(me, req.params.id)));
 api.put("/accounts/:id", route((me, req) => leads.updateAccount(me, req.params.id, read(inputs.accountInput, req.body))));
 api.delete("/accounts/:id", route((me, req) => leads.deleteAccount(me, req.params.id)));
 

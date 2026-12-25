@@ -4,6 +4,7 @@ import { together } from "../db.ts";
 import type { AccountInput, PlanInput } from "../inputs.ts";
 import { Account, Connection, Lead, Plan, type Doc } from "../models.ts";
 import { connectionView } from "./intros.ts";
+import { savedResearch } from "./research.ts";
 
 export const LEADS_PER_DAY = 10;
 type Icp = Record<"industries" | "sizes" | "regions" | "titles", string[]>;
@@ -55,7 +56,7 @@ export async function listAccounts(me: string) {
 export async function getAccount(me: string, id: string) {
   const a = await Account.findOne({ _id: id, ownerId: me }).lean();
   if (!a) throw new NotFound("account");
-  return accountView(a);
+  return { ...accountView(a), research: await savedResearch(a.company, a.website) };
 }
 
 /** Keeps one person from filling the database. */

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  ["/app", "Home"], ["/app/introductions", "Introductions"], ["/app/projects", "Projects"], ["/app/work", "My work"],
-  ["/app/leads", "GTM intelligence"], ["/app/funding", "Funding"], ["/app/money", "Money"],
+  ["/app", "Home"], ["/app/leads", "GTM intelligence"], ["/app/introductions", "Introductions"], ["/app/projects", "Projects"], ["/app/work", "My work"],
+  ["/app/funding", "Funding"], ["/app/money", "Money"],
 ] as const;
 
 export function Nav({ admin }: { admin: boolean }) {

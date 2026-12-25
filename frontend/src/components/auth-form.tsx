@@ -4,6 +4,7 @@ import { MONTHLY_PRICE, rupees } from "@connora/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { signInProblem, SocialButtons, type Provider } from "./social-buttons";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {
@@ -14,18 +15,18 @@ const copy = {
 };
 
 /** Sign-up and login in one card, for the home page. Sign-up comes first. */
-export function HomeAuth() {
+export function HomeAuth({ providers }: { providers: Provider[] }) {
   const [mode, setMode] = useState<Mode>("sign-up");
-  return <AuthForm key={mode} mode={mode} heading="h2" onSwitch={setMode} />;
+  return <AuthForm key={mode} mode={mode} heading="h2" onSwitch={setMode} providers={providers} />;
 }
 
-export function AuthForm({ mode, token, heading: Heading = "h1", onSwitch }: {
-  mode: Mode; token?: string; heading?: "h1" | "h2"; onSwitch?: (mode: Mode) => void;
+export function AuthForm({ mode, token, heading: Heading = "h1", onSwitch, providers = [], problem }: {
+  providers?: Provider[]; problem?: string; mode: Mode; token?: string; heading?: "h1" | "h2"; onSwitch?: (mode: Mode) => void;
 }) {
   const to = (target: "sign-in" | "sign-up", text: string) => onSwitch
     ? <button type="button" className="link" onClick={() => onSwitch(target)}>{text}</button>
     : <Link className="link" href={`/${target}`}>{text}</Link>;
-  const [error, setError] = useState("");
+  const [error, setError] = useState(problem ? signInProblem(problem) : "");
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -58,8 +59,9 @@ export function AuthForm({ mode, token, heading: Heading = "h1", onSwitch }: {
     <>
       <Heading className={Heading === "h1" ? "text-3xl" : "text-2xl"}>{copy[mode].title}</Heading>
       {!done && <p className="mt-2 text-soft">{copy[mode].text}</p>}
+      {!done && <SocialButtons providers={providers} onError={setError} />}
       {done ? <p role="status" className="mt-4 text-lg">{done}</p> : (
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} className="mt-5 space-y-4">
           {mode === "sign-up" && <Input label="Your name" name="name" autoComplete="name" maxLength={100} />}
           {mode !== "reset" && <Input label="Email" name="email" type="email" autoComplete="email" />}
           {mode !== "forgot" && (

@@ -25,6 +25,15 @@ export async function indexAuth() {
   ]);
 }
 
+/** Google and LinkedIn each switch on once their two keys are set. */
+function socialProviders() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET } = process.env;
+  return {
+    ...(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET, prompt: "select_account" as const } }),
+    ...(LINKEDIN_CLIENT_ID && LINKEDIN_CLIENT_SECRET && { linkedin: { clientId: LINKEDIN_CLIENT_ID, clientSecret: LINKEDIN_CLIENT_SECRET } }),
+  };
+}
+
 /** Sign-up, sign-in, sessions and password reset, kept in the same MongoDB database. */
 export const createAuth = () => betterAuth({
   appName: "Connora",
@@ -46,6 +55,9 @@ export const createAuth = () => betterAuth({
     sendVerificationEmail: ({ user, url }) =>
       sendEmail(user.email, "Confirm your email for Connora", `Welcome to Connora. Open this link to confirm your email:\n\n${url}`),
   },
+  // Someone who already has a password account with a confirmed email gets the same account through Google or LinkedIn.
+  socialProviders: socialProviders(),
+  onAPIError: { errorURL: `${siteUrls()[0]}/sign-in` },
   // Counted in the database, so limits hold when the backend runs on several servers.
   rateLimit: { enabled: process.env.RATE_LIMIT !== "off", storage: "database" },
   advanced: {

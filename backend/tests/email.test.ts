@@ -1,5 +1,6 @@
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import mongoose from "mongoose";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import "./db.ts";
 
@@ -7,14 +8,18 @@ const site = "http://localhost:3000";
 const sent: { from: string; to: string; subject: string; text: string }[] = [];
 const realFetch = globalThis.fetch;
 let server: Server, base: string;
+let member = {};
 
 beforeAll(async () => {
   Object.assign(process.env, {
     APP_URL: site, BETTER_AUTH_SECRET: "only-for-tests-0123456789abcdefghij", INTERNAL_KEY: "k", RATE_LIMIT: "off",
-    RESEND_API_KEY: "test", EMAIL_FROM: "Connora <hello@connora.io>",
+    RESEND_API_KEY: "test", EMAIL_FROM: "Connora <hello@connora.io>", LINKEDIN_CLIENT_ID: "id", LINKEDIN_CLIENT_SECRET: "secret",
   });
-  // Stands in for Resend, so no real email leaves the tests.
-  vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+  // Stands in for Resend and LinkedIn, so nothing leaves the tests.
+  vi.stubGlobal("fetch", (input: string | URL, init: RequestInit) => {
+    const url = String(input);
+    if (url.startsWith("https://www.linkedin.com/oauth/v2/accessToken")) return Promise.resolve(Response.json({ access_token: "t", expires_in: 3600 }));
+    if (url.startsWith("https://api.linkedin.com/v2/userinfo")) return Promise.resolve(Response.json(member));
     if (url !== "https://api.resend.com/emails") return realFetch(url, init);
     sent.push(JSON.parse(String(init.body)));
     return Promise.resolve(Response.json({ id: "1" }));
@@ -55,4 +60,30 @@ test("a forgotten password is replaced through the emailed link, which works onc
   const before = sent.length;
   expect((await post("request-password-reset", { email: "nobody@example.com", redirectTo: "/reset" })).status).toBe(200);
   expect(sent).toHaveLength(before);
+});
+
+/** Clicks "Continue with LinkedIn", agrees there, and comes back. */
+async function linkedIn(as: object) {
+  member = as;
+  const start = await post("sign-in/social", { provider: "linkedin", callbackURL: "/app", errorCallbackURL: "/sign-in" });
+  const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state");
+  const cookie = start.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  const back = await realFetch(`${base}/api/auth/callback/linkedin?code=c&state=${state}`, { redirect: "manual", headers: { cookie } });
+  return { to: back.headers.get("location"), signedIn: back.headers.getSetCookie().join().includes("session_token") };
+}
+
+test("LinkedIn signs new people up, and opens the same account for someone with a confirmed email", async () => {
+  expect(await linkedIn({ sub: "1", name: "Neel", email: "neel@example.com", email_verified: true })).toEqual({ to: expect.stringMatching(/\/app$/), signedIn: true });
+  expect(await linkedIn({ sub: "1", name: "Neel", email: "neel@example.com", email_verified: true })).toMatchObject({ signedIn: true });
+  expect(await linkedIn({ sub: "2", name: "Mira", email, email_verified: true })).toMatchObject({ signedIn: true });
+  const users = await mongoose.connection.collection("user").find({ email: { $in: ["neel@example.com", email] } }).toArray();
+  expect(users).toHaveLength(2);
+});
+
+test("nobody gets into someone else's account through an email that isn't confirmed", async () => {
+  // LinkedIn hasn't confirmed this address, so it can't open Mira's account.
+  expect(await linkedIn({ sub: "3", name: "Mallory", email })).toEqual({ to: expect.stringContaining("/sign-in?error="), signedIn: false });
+  // A password account whose owner never confirmed it can't be waiting for the real owner to arrive.
+  await post("sign-up/email", { name: "Mallory", email: "victim@example.com", password: "mallory password", callbackURL: "/app" });
+  expect(await linkedIn({ sub: "4", name: "Victim", email: "victim@example.com", email_verified: true })).toMatchObject({ signedIn: false });
 });

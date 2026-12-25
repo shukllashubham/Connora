@@ -5,11 +5,11 @@ import type { ActionState } from "@/app/actions";
 
 type Action = (state: ActionState, data: FormData) => Promise<ActionState>;
 type Props = {
-  action: Action; submit: string; children?: React.ReactNode; quiet?: boolean; className?: string;
+  action: Action; submit: string; children?: React.ReactNode; quiet?: boolean; className?: string; pendingText?: string;
 };
 
 /** A form that shows what went wrong and keeps everything the person typed when it does. */
-export function ActionForm({ action, submit, children, quiet, className = "space-y-5" }: Props) {
+export function ActionForm({ action, submit, children, quiet, className = "space-y-5", pendingText = "Saving…" }: Props) {
   const [state, dispatch, pending] = useActionState(action, {});
   return (
     <form
@@ -27,7 +27,7 @@ export function ActionForm({ action, submit, children, quiet, className = "space
       {children}
       {state.error && <p role="alert" className="font-medium text-bad">{state.error}</p>}
       {state.ok && <p role="status" className="font-medium text-good">{state.ok}</p>}
-      <button className={quiet ? "btn-quiet" : "btn"} disabled={pending}>{pending ? "Saving…" : submit}</button>
+      <button className={quiet ? "btn-quiet" : "btn"} disabled={pending}>{pending ? pendingText : submit}</button>
     </form>
   );
 }

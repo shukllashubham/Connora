@@ -2,7 +2,9 @@ import { defineConfig } from "@playwright/test";
 
 const site = "http://localhost:3100";
 const api = "http://localhost:4100";
-const shared = { APP_URL: site, INTERNAL_KEY: "only-for-tests" };
+const shared = { APP_URL: site, INTERNAL_KEY: "only-for-tests",
+  GOOGLE_CLIENT_ID: "test-google", GOOGLE_CLIENT_SECRET: "test", LINKEDIN_CLIENT_ID: "test-linkedin", LINKEDIN_CLIENT_SECRET: "test",
+};
 
 export default defineConfig({
   testDir: "e2e", timeout: 100_000, retries: 0, fullyParallel: true, workers: 3,

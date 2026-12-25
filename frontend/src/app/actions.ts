@@ -74,11 +74,12 @@ export const disputeIntro = async (id: string, _: S, data: FormData) => post(`/i
 export const resolveDispute = async (id: string, happened: boolean) => post(`/admin/disputes/${key(id)}`, { approve: happened });
 export const reportDeal = async (id: string, _: S, data: FormData) => post(`/intros/${key(id)}/deals`, read(data));
 
-/* Leads */
+/* GTM intelligence */
 export const savePlan = async (_: S, data: FormData) =>
   change("PUT", "/plan", read(data, ["industries", "sizes", "regions"]), { to: "/app/leads" });
 export const addAccount = async (_: S, data: FormData) => post("/accounts", read(data), { to: "/app/leads?view=accounts" });
 export const updateAccount = async (id: string, _: S, data: FormData) => change("PUT", `/accounts/${key(id)}`, read(data), { ok: "Saved." });
+export const researchAccount = async (id: string) => post(`/accounts/${key(id)}/research`);
 export const deleteAccount = async (id: string) => change("DELETE", `/accounts/${key(id)}`, undefined, { to: "/app/leads?view=accounts" });
 export async function importAccounts(_: S, data: FormData): Promise<S> {
   const file = data.get("file");

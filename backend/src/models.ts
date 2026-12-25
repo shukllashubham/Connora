@@ -132,6 +132,19 @@ const account = new Schema({
 account.index({ ownerId: 1 });
 export const Account = model("TargetAccount", account);
 
+/** What public sources say about a company, shared by everyone who researches it. Deleted after 30 days to save space. */
+const research = new Schema({
+  _id: must,
+  facts: { type: new Schema({
+    name: text, about: text, founded: text, staff: { type: Number, default: null }, industries: list, based: text, leaders: list, parent: text, url: must,
+  }, { _id: false }), default: null },
+  news: { type: [new Schema({ title: must, url: must, source: text, day: must, signal: text }, { _id: false })], required: true },
+  jobs: { type: new Schema({ total: { type: Number, required: true }, url: must, roles: list }, { _id: false }), default: null },
+  missing: list, checkedAt: when, // missing: the sources that didn't answer last time
+}, options);
+research.index({ checkedAt: 1 }, { expireAfterSeconds: 30 * 86_400 });
+export const Research = model("Research", research);
+
 /** sourceId is a connection or one of the owner's accounts, depending on kind. */
 const lead = new Schema({
   _id: id, ownerId: must, kind: one(["connection", "account"]), sourceId: must, day: must,

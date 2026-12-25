@@ -5,6 +5,7 @@ import { HomeAuth } from "@/components/auth-form";
 import { Brand } from "@/components/brand";
 import { SiteHeader } from "@/components/site-header";
 import { home } from "@/content/home";
+import { signInProviders } from "@/lib/providers";
 import { getMe } from "@/lib/session";
 
 type Part = { label: string; promise: string; text: readonly string[]; small?: boolean };
@@ -34,7 +35,7 @@ export default async function Home() {
                 <><h2 className="text-2xl">Welcome back, {me.name}</h2><p className="mt-2 mb-6 text-soft">Pick up where you left off.</p><Link href="/app" className="btn w-full">Open Connora</Link></>
               ) : (
                 <>
-                  <HomeAuth />
+                  <HomeAuth providers={await signInProviders()} />
                   <p className="mt-4 border-t border-line pt-4 text-sm text-soft"><strong className="text-ink">Free access</strong> {home.free}</p>
                 </>
               )}

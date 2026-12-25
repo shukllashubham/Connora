@@ -52,9 +52,13 @@ Set these variables on the project:
 | --- | --- | --- |
 | `MONGODB_URI` | yes, from the MongoDB Atlas integration | yes |
 | `BETTER_AUTH_SECRET`, `INTERNAL_KEY` | yes, two long random strings | yes, different ones |
-| `APP_URL` | the public address | not needed |
+| `APP_URL` | the public address | the fixed test address |
 | `RESEND_API_KEY` | to send emails, from the Resend integration | yes |
 | `EMAIL_FROM` | only once Resend has verified the domain | same |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, shows the Google button | same |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | optional, shows the LinkedIn button | same |
+
+Register `<APP_URL>/api/auth/callback/google` and `<APP_URL>/api/auth/callback/linkedin` with the two providers.
 
 Real data goes in the database `connora`, and test deployments use `connora_preview` on the same free server.
 
@@ -71,5 +75,7 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 - **Free for good:** sending proposals, listing connections and making introductions. That is what freelancers, consultants, experts and channel partners do.
 - **A contact's name is private** until the introducer records that they agreed to the meeting.
 - **No commission on investor introductions,** and funding requests are visible only to approved investors. Get legal advice on Indian securities rules before opening this to the public.
-- **Leads come from Connora's own network** and the accounts people add. No outside data provider is connected.
+- **Leads come from Connora's own network** and the accounts people add.
+- **Company research** on an account comes from free public sources: Wikidata, GDELT and Greenhouse (`backend/src/services/research.ts`). It is kept for 30 days and shared
+  between people who research the same company. None of them gives decision makers' email addresses.
 - **Home page wording** is all in `frontend/src/content/home.ts`.

@@ -13,6 +13,7 @@
     "@connora/shared": "^0.1.0",
     "@fontsource-variable/archivo": "^6.0.0",
     "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource/google-sans": "^6.0.0",
     "better-auth": "^1.7.32",
     "next": "^16.5.3",
     "react": "^19.3.1",

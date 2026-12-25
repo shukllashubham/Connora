@@ -145,6 +145,8 @@ test("a salesperson lands on GTM intelligence, and a plan and an imported list t
   });
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByRole("link", { name: "Fast Freight" })).toBeVisible();
+  await page.getByRole("link", { name: "Fast Freight" }).click();
+  await expect(page.getByRole("button", { name: "Research this company" })).toBeVisible();
   await page.goto("/app/leads");
   await expect(page.getByText("Fast Freight")).toBeVisible();
   await expect(page.getByText("Corner Shop")).toHaveCount(0);
@@ -201,6 +203,21 @@ test("the header follows the page, and the trial starts from the home page", asy
   await page.getByLabel("Password").fill("a long password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Homa" })).toBeVisible();
+});
+
+test("Google and LinkedIn are one click away on every login and sign-up form", async ({ page }) => {
+  const opened: URL[] = [];
+  await page.route(/accounts\.google\.com|www\.linkedin\.com/, (route) => { opened.push(new URL(route.request().url())); return route.fulfill({ body: "provider" }); });
+  for (const [path, name, id] of [["/", "Google", "google"], ["/sign-in", "LinkedIn", "linkedin"], ["/sign-up", "Google", "google"]] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: /Continue with/ })).toHaveCount(2);
+    await page.getByRole("button", { name: `Continue with ${name}` }).click();
+    await expect(page.getByText("provider")).toBeVisible();
+    expect(opened.at(-1)!.searchParams.get("redirect_uri")).toBe(`http://localhost:3100/api/auth/callback/${id}`);
+    expect(opened.at(-1)!.searchParams.get("client_id")).toBe(`test-${id}`);
+  }
+  await page.goto("/sign-in?error=access_denied");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("You cancelled");
 });
 
 test("nothing scrolls sideways on a phone", async ({ browser }) => {
