@@ -64,7 +64,7 @@ export function SiteHeader({ signedIn, brand }: { signedIn: boolean; brand: Reac
           <button type="button" aria-expanded={menu} aria-controls="points" onClick={() => setMenu(!menu)} className="min-h-11 px-2 font-medium lg:hidden">{menu ? "Close" : "Menu"}</button>
           {signedIn ? <Link href="/app" className={`${action} ${solid}`}>Open Connora</Link> : (
             <>
-              <Link href="/sign-in" className="flex min-h-11 items-center px-2 font-medium whitespace-nowrap">Log in</Link>
+              <Link href="/sign-in" className="flex min-h-11 items-center rounded-[10px] px-2 font-medium whitespace-nowrap sm:mr-1 sm:border sm:border-(--fg) sm:px-4">Log in</Link>
               <a href="#trial" className={`${action} ${solid}`}>Free trial</a>
             </>
           )}

@@ -187,6 +187,10 @@ test("the header follows the page, and the trial starts from the home page", asy
     await expect(header).toHaveAttribute("data-theme", theme);
   }
   await expect(page.locator("#network").getByRole("heading", { name: "Where Talent Builds Its Own Opportunities" })).toHaveCount(1);
+  await header.getByRole("link", { name: "Log in" }).click();
+  await page.getByRole("link", { name: "Start your free trial" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await page.goto("/");
   await page.setViewportSize({ width: 375, height: 750 });
   await page.getByRole("button", { name: "Menu" }).click();
   await header.getByRole("link", { name: "Fundraising" }).click();
