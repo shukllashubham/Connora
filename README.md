@@ -55,6 +55,9 @@ Set these variables on the project:
 | `APP_URL` | the public address | the fixed test address |
 | `RESEND_API_KEY` | to send emails, from the Resend integration | yes |
 | `EMAIL_FROM` | only once Resend has verified the domain | same |
+| `HIDDEN_SIGN_IN` | optional, `google,linkedin` keeps those buttons off | same |
+| `ADMIN_EMAIL` | optional, whoever confirms this email becomes an admin | same |
+| `BLOB_READ_WRITE_TOKEN` | only to copy requests from the first website | same |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, shows the Google button | same |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | optional, shows the LinkedIn button | same |
 
@@ -81,4 +84,5 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 - **Leads come from Connora's own network** and the accounts people add.
 - **Company research** on an account comes from free public sources: Wikidata, GDELT and Greenhouse (`backend/src/services/research.ts`). It is kept for 30 days and shared
   between people who research the same company. None of them gives decision makers' email addresses.
+- **No admin by default.** Without `ADMIN_EMAIL` nobody can record payments, approve investors, settle disputes, or export and delete a person's data.
 - **Home page wording** is all in `frontend/src/content/home.ts`.
