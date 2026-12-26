@@ -85,4 +85,6 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 - **Company research** on an account comes from free public sources: Wikidata, GDELT and Greenhouse (`backend/src/services/research.ts`). It is kept for 30 days and shared
   between people who research the same company. None of them gives decision makers' email addresses.
 - **No admin by default.** Without `ADMIN_EMAIL` nobody can record payments, approve investors, settle disputes, or export and delete a person's data.
+- **Visits** to public pages are counted with Vercel Web Analytics (`frontend/src/components/visits.tsx`), without cookies. Pages under `/app` and anything after `?` in an address are left out.
+  See the numbers in the Analytics tab of the Vercel project. The free plan counts 50,000 page views a month and shows the last month.
 - **Home page wording** is all in `frontend/src/content/home.ts`.

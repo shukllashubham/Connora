@@ -188,6 +188,22 @@ test("a password can be reset only with a valid link", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
 });
 
+test("only public pages are counted as visits, without anything secret", async ({ page }) => {
+  // Stands in for Vercel's script: takes the filter the site registers, so the test can ask what would be sent.
+  await page.route("**/_vercel/insights/script.js", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.goto("/reset?token=made-up");
+  const sent = (path: string) => page.evaluate((p) => {
+    const queue = (window as unknown as { vaq: [string, (e: object) => { url: string } | null][] }).vaq;
+    const filter = queue.find(([name]) => name === "beforeSend")![1];
+    return filter({ type: "pageview", url: location.origin + p })?.url.replace(location.origin, "") ?? null;
+  }, path);
+  await expect.poll(() => page.evaluate(() => "vaq" in window)).toBe(true);
+  expect(await sent("/reset?token=made-up#x")).toBe("/reset");
+  expect(await sent("/")).toBe("/");
+  expect(await sent("/app")).toBeNull();
+  expect(await sent("/app/people/123")).toBeNull();
+});
+
 test("the header follows the page, and the trial starts from the home page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
