@@ -36,7 +36,7 @@ html:has(.home) { scroll-padding-top: 76px; scroll-behavior: smooth; }
   .reasons li { position: relative; padding: 4px 0 4px 26px; color: var(--color-ink); line-height: 1.45; }
   .reasons li::before { content: ""; position: absolute; left: 0; top: .75em; width: 11px; height: 11px; background: var(--color-brand); }
   .pitch-top { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; }
-  .mark { flex: none; width: clamp(64px, 6.4vw, 88px); overflow: visible; fill: var(--color-ink); }
+  .mark { flex: none; width: clamp(80px, min(9.4vw, 15vh), 128px); overflow: visible; fill: var(--color-ink); }
   .mark-turn { transform-origin: 100px 100px; }
   .mark-block { fill: var(--color-brand); }
 
