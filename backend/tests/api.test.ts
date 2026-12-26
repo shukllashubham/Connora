@@ -92,7 +92,7 @@ test("once a trial ends unpaid, new activity stops until an admin records a paym
     expect((await post(`/api/${path}`, {})).status, path).toBe(402);
   }
   expect((await post("/api/interests/x/answer", { approve: true })).status).toBe(402);
-  // Freelancing and introducing people stay free.
+  // Freelancing and introducing people are free.
   for (const path of ["projects/x/proposals", "connections", "wanted/x/offer", "intros/x/accept"]) {
     expect((await post(`/api/${path}`, {})).status, path).not.toBe(402);
   }

@@ -13,8 +13,8 @@ const fromHome = (field: HTMLInputElement | null) => { if (field) field.value ||
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 const copy = {
   "sign-in": { title: "Welcome back.", text: "Pick up where you left off.", button: "Log in" },
-  "sign-up": { title: "Try Connora free for 14 days", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people stay free.`, button: "Create account" },
-  free: { title: "Join Connora free", text: `Taking on projects and introducing people are always free. Everything else is free for 14 days, then ${rupees(MONTHLY_PRICE)} per user a month.`, button: "Create account" },
+  "sign-up": { title: "Try Connora free for 14 days", text: `Create your account, then set up your profile. After the trial, Connora costs ${rupees(MONTHLY_PRICE)} per user a month. Taking on projects and introducing people are free.`, button: "Create account" },
+  free: { title: "Join Connora free", text: `Taking on projects and introducing people are free. Everything else is free for 14 days, then ${rupees(MONTHLY_PRICE)} per user a month.`, button: "Create account" },
   forgot: { title: "Reset your password", text: "We'll email you a link to choose a new one.", button: "Send me a link" },
   reset: { title: "Choose a new password", text: "You'll be logged out everywhere else.", button: "Save password" },
 };

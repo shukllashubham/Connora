@@ -35,7 +35,7 @@ export default async function Home() {
                 <>
                   <h2>{home.trialTitle}</h2>
                   <TrialStart />
-                  <p className="trial-free"><strong>Always free</strong> {home.free}</p>
+                  <p className="trial-free"><strong>Free</strong> {home.free}</p>
                 </>
               )}
             </div>

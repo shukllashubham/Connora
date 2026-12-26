@@ -37,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <section className="panel mb-8" aria-label="Your account is paused">
             <p className="font-medium">{paidUntil ? "Your paid month has ended, so new activity is paused." : "Your free trial has ended, so new activity is paused."}</p>
             <p className="mt-1 max-w-[65ch] text-soft">
-              You can still see everything, finish agreed work, send messages and settle money. Taking on projects and introducing people stay free. To hire, ask for introductions, get new leads or use funding again, Connora costs {rupees(MONTHLY_PRICE)} a month.
+              You can still see everything, finish agreed work, send messages and settle money. Taking on projects and introducing people are free. To hire, ask for introductions, get new leads or use funding again, Connora costs {rupees(MONTHLY_PRICE)} a month.
             </p>
           </section>
         )}

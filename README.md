@@ -75,7 +75,7 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 - **Trial.** Every account gets 14 days, shown in the menu. After that Connora costs ₹2,000 per user a month
   (`MONTHLY_PRICE` in `shared/src/trial.ts`). If nobody pays, new paid activity stops (`starts` in `backend/src/app.ts`), while agreed work,
   messages and money carry on. Payments aren't taken online yet: an admin records each paid month on the Admin page.
-- **Free for good:** sending proposals, listing connections and making introductions. That is what freelancers, consultants, experts and channel partners do.
+- **Free:** sending proposals, listing connections and making introductions. That is what freelancers, consultants, experts and channel partners do.
 - **A contact's name is private** until the introducer records that they agreed to the meeting.
 - **No commission on investor introductions,** and funding requests are visible only to approved investors. Get legal advice on Indian securities rules before opening this to the public.
 - **LinkedIn requests are sent by the person, on LinkedIn.** Its invitations API is only for approved partners, so Connora writes a note, copies it and opens the profile.

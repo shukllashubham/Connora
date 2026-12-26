@@ -105,7 +105,7 @@ api.use(async (_req, res, next) => {
 
 /**
  * Goes on every paid route that starts something new. Once a trial ends unpaid these stop, while reading, saying no,
- * finishing agreed work, messages and money all carry on. What freelancers and introducers do is always free, so it
+ * finishing agreed work, messages and money all carry on. What freelancers and introducers do is free, so it
  * never carries this. The rule follows the action, not the goals in a profile, because people can edit those.
  */
 const starts: RequestHandler<any> = (_req, res, next) => { if (!res.locals.active) throw new Paused(); next(); };

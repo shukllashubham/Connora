@@ -16,7 +16,7 @@ type Access = { trialEndsAt: Date | string; paidUntil?: Date | string | null; is
 export const isActive = (p: Access, now = new Date()) =>
   p.isAdmin || new Date(p.trialEndsAt) > now || (!!p.paidUntil && new Date(p.paidUntil) > now);
 
-/** Freelancing and introducing people are free for good, so more of both join. Everything else needs a trial or a paid month. */
+/** Freelancing and introducing people are free, so more of both join. Everything else needs a trial or a paid month. */
 export const FREE_GOALS: readonly Goal[] = ["work", "introduce"];
 export const usesOnlyFree = (goals: readonly string[]) => goals.length > 0 && goals.every((g) => (FREE_GOALS as readonly string[]).includes(g));
 
