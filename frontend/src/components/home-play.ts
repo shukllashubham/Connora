@@ -59,13 +59,13 @@ const mark: Part = (home, on, calm) => {
     const box = logo.getBoundingClientRect();
     const x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2, far = (Math.hypot(x, y) / box.width) * 200;
     if (far > 20) wantAngle = Math.atan2(y, x);
-    wantOut = Math.max(0, Math.min(12, far - 82));
+    wantOut = Math.max(0, Math.min(8, far - 82));
     run();
   });
   on(hero, "pointerleave", rest);
   // Each answer in the form spins it. Someone logged in has no form.
   const form = home.querySelector(".trial-form");
-  if (form) on(form, "change", () => { angle -= 3; out = 30; run(); });
+  if (form) on(form, "change", () => { angle -= 3; run(); });
   on(logo, "click", () => { out = 60; angle -= 2.4; rest(); });
   run();
   return () => cancelAnimationFrame(frame);

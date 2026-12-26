@@ -30,12 +30,6 @@ export default async function Home() {
         <section className="hero">
           <div className="wrap hero-inner">
             <h1>{home.headline}</h1>
-            <svg className="mark" viewBox="0 0 200 200" aria-hidden="true">
-              <g className="mark-turn">
-                <path d="M172.02 83A74 74 0 1 0 172.02 117L136.21 117A40 40 0 1 1 136.21 83Z" />
-                <rect className="mark-block" x="136.21" y="83" width="35.81" height="34" />
-              </g>
-            </svg>
             <div className="trial">
               {me ? <><h2>Welcome back, {me.name}</h2><Link href="/app" className="cta">Open Connora</Link></> : (
                 <>
@@ -46,7 +40,15 @@ export default async function Home() {
               )}
             </div>
             <div className="pitch">
-              <p className="pitch-line">{home.pitch}</p>
+              <div className="pitch-top">
+                <svg className="mark" viewBox="26 26 148 148" aria-hidden="true">
+                  <g className="mark-turn">
+                    <path d="M172.02 83A74 74 0 1 0 172.02 117L136.21 117A40 40 0 1 1 136.21 83Z" />
+                    <rect className="mark-block" x="136.21" y="83" width="35.81" height="34" />
+                  </g>
+                </svg>
+                <p className="pitch-line">{home.pitch}</p>
+              </div>
               <p className="pitch-for">{home.pitchFor}</p>
               <ul className="reasons">{home.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             </div>

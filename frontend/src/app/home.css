@@ -30,16 +30,17 @@ html:has(.home) { scroll-padding-top: 76px; scroll-behavior: smooth; }
   .hero { position: relative; display: grid; align-items: center; min-height: calc(100svh - 76px); padding-block: 28px; background: none; overflow: hidden; }
   .hero-inner { display: grid; position: relative; gap: 26px; }
   .hero h1 { margin: 0; font-size: clamp(2.2rem, 9.2vw, 4.5rem); line-height: 1.02; text-wrap: balance; }
-  .pitch-line { margin: 0 0 8px; font: 600 clamp(1.4rem, 5.4vw, 1.8rem)/1.12 var(--font-display); letter-spacing: -.025em; color: var(--color-brand); text-wrap: balance; }
+  .pitch-line { margin: 0; font: 600 clamp(1.4rem, 5.4vw, 1.8rem)/1.12 var(--font-display); letter-spacing: -.025em; color: var(--color-brand); text-wrap: balance; }
   .pitch-for { margin: 0 0 12px; max-width: 50ch; }
   .reasons { list-style: none; margin: 0; padding: 0; }
   .reasons li { position: relative; padding: 4px 0 4px 26px; color: var(--color-ink); line-height: 1.45; }
   .reasons li::before { content: ""; position: absolute; left: 0; top: .75em; width: 11px; height: 11px; background: var(--color-brand); }
-  .mark { display: none; overflow: visible; fill: var(--color-ink); }
+  .pitch-top { display: flex; align-items: center; gap: 22px; margin-bottom: 14px; }
+  .mark { flex: none; width: clamp(64px, 6.4vw, 88px); overflow: visible; fill: var(--color-ink); }
   .mark-turn { transform-origin: 100px 100px; }
   .mark-block { fill: var(--color-brand); }
 
-  /* the sign-up card, with the logo's ring turning behind it */
+  /* the sign-up card */
   .trial { position: relative; min-width: 0; padding: 26px 22px; border: 1px solid var(--color-line); border-radius: 20px; background: #fff; max-width: 620px; }
   .trial h2 { margin-bottom: 18px; font-size: clamp(1.35rem, 5.4vw, 1.7rem); line-height: 1.12; letter-spacing: -.025em; max-width: none; }
   .field { margin-bottom: 14px; }
@@ -65,7 +66,6 @@ html:has(.home) { scroll-padding-top: 76px; scroll-behavior: smooth; }
     .hero h1 { grid-area: 1 / 1; align-self: end; font-size: clamp(2.6rem, min(5.1vw, 8.4vh), 4.7rem); }
     .pitch { grid-area: 2 / 1; align-self: start; }
     .trial { grid-area: 1 / 2 / 3 / 3; align-self: center; padding: 28px 30px; }
-    .mark { display: block; position: absolute; grid-area: 1 / 2 / 3 / 3; left: 50%; top: 50%; width: clamp(800px, 70vw, 920px); max-width: none; translate: -50% -50%; }
   }
 
   /* ---------- one full-screen section per point ---------- */
