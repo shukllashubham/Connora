@@ -171,6 +171,7 @@ test("private pages need an account, and logging in works from the home screen",
   await me.getByRole("button", { name: "Log out" }).click();
   await expect(me.getByRole("heading", { level: 1 })).toHaveText("Connora, where work gets done, and opportunities turn into revenue.");
   await me.getByRole("link", { name: "Login" }).click();
+  await expect(me).toHaveURL(/\/sign-in$/); // the home page has an email box too
   await me.getByLabel("Email").fill(`lena-${run}@example.com`);
   await me.getByLabel("Password").fill("wrong password");
   await me.getByRole("button", { name: "Log in" }).click();
