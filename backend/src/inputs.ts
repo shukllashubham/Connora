@@ -193,3 +193,7 @@ export const linkedinInput = z.object({ status: z.enum(["none", "sent", "connect
 export const suggestionInput = z.object({ keys: z.array(z.string().max(200)).min(1, "Choose at least one change.").max(8) });
 export const csvInput = z.object({ csv: z.string("Choose a CSV file.").min(1, "The file is empty.") });
 export const threadKind = z.enum(["work", "intro", "interest"]);
+export const pricingInput = z.object({
+  name: text("Your name", 100), email: z.string({ error: "Email is missing." }).trim().toLowerCase().max(254).pipe(z.email("Check your email address.")),
+  note: optional("Your message", 1000), trap: z.string().default(""),
+});

@@ -203,4 +203,5 @@ html:has(.home) { scroll-padding-top: 76px; scroll-behavior: smooth; }
   .big-ring rect { fill: var(--color-brand); }
   @media (max-width: 819px) { .big-ring { right: -52%; width: 100vw; } }
   .closing-cta { margin-top: 10px; }
+  .closing-pricing { display: inline-flex; align-items: center; min-height: 44px; margin: 10px 0 0 22px; color: var(--fg); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 }

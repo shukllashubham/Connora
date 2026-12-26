@@ -72,8 +72,8 @@ host must set `x-forwarded-for` itself, because login attempts are limited per a
 
 - **Money** is stored in paise. What Connora keeps is set in `shared/src/money.ts`: 10% of project work and 20% of introduction commission. These are starting guesses.
 - **No payments yet.** People pay each other directly and record it. `backend/src/services/charges.ts` is where a payment provider would plug in.
-- **Trial.** Every account gets 14 days, shown in the menu. After that Connora costs ₹2,000 per user a month
-  (`MONTHLY_PRICE` in `shared/src/trial.ts`). If nobody pays, new paid activity stops (`starts` in `backend/src/app.ts`), while agreed work,
+- **Trial.** Every account gets 14 days, shown in the menu. No price is shown anywhere: people ask on `/pricing`, and each request is
+  saved, listed on the Admin page and emailed to `REQUESTS_EMAIL` (`backend/src/services/pricing.ts`). If nobody pays after the trial, new paid activity stops (`starts` in `backend/src/app.ts`), while agreed work,
   messages and money carry on. Payments aren't taken online yet: an admin records each paid month on the Admin page.
 - **Free:** sending proposals, listing connections and making introductions. That is what freelancers, consultants, experts and channel partners do.
 - **A contact's name is private** until the introducer records that they agreed to the meeting.

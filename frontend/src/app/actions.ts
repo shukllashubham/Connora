@@ -37,6 +37,9 @@ export const saveProfile = async (first: boolean, _: S, data: FormData) =>
 export const applyAsInvestor = async (_: S, data: FormData) => post("/me/investor", read(data));
 export const reviewInvestor = async (id: string, approve: boolean) => post(`/admin/investors/${key(id)}`, { approve });
 
+export const requestPricing = async (_: S, data: FormData) =>
+  post("/pricing-requests", read(data), { ok: "Thank you. We've got your request and will email you about pricing." });
+
 export const recordPayment = async (_: S, data: FormData) => post("/admin/payments", read(data), {
   ok: (a) => `Recorded. ${a.name} is paid until ${showTime(a.paidUntil)}.`,
 });

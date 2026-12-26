@@ -46,5 +46,6 @@ export const home = {
   ],
   closing: "Turn your next opportunity into revenue.",
   closingText: "Try the whole platform free for 14 days.",
+  pricing: "Request pricing",
   footer: "Where work gets done, and opportunities turn into revenue.",
 } as const;

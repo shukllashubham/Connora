@@ -1,5 +1,5 @@
 import type { AdminOverview } from "@connora/backend/types";
-import { MONTHLY_PRICE, rupees, showTime } from "@connora/shared";
+import { rupees, showTime } from "@connora/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deletePerson, recordPayment, resolveDispute, reviewInvestor } from "@/app/actions";
@@ -18,7 +18,7 @@ export default async function Admin() {
     <>
       <PageHead title="Admin" />
       <Facts items={[["People", a.members], ["Projects posted", a.projects], ["Meetings confirmed", a.meetings], ["Connora's share so far", rupees(a.fees)]]} />
-      <Section title="Record a payment" note={`Adds one month at ${rupees(MONTHLY_PRICE)}, counted from the end of their trial or their last paid month.`}>
+      <Section title="Record a payment" note="Adds one month, counted from the end of their trial or their last paid month.">
         <ActionForm action={recordPayment} submit="Record one month" className="flex max-w-xl flex-wrap items-end gap-3">
           <label className="min-w-0 grow basis-60"><span className="label">Email they signed up with</span><input className="input" type="email" name="email" required /></label>
         </ActionForm>
@@ -38,6 +38,11 @@ export default async function Admin() {
             <p className="prose-text">{i.problem}</p>
             <div className="flex flex-wrap gap-3"><ActionForm action={resolveDispute.bind(null, i.id, true)} submit="It happened, commission is due" /><ActionForm action={resolveDispute.bind(null, i.id, false)} submit="Cancel it, nothing is owed" quiet /></div>
           </li>))}</ul> : <Empty>No problems have been reported.</Empty>}
+      </Section>
+      <Section title="Pricing requests" note="People who asked what Connora costs. Reply to them by email.">
+        {a.pricing.length ? <ul className="rows">{a.pricing.map((r) => (
+          <li key={r.email} className="py-3"><span className="font-medium wrap-anywhere">{r.name}, {r.email}</span><span className="block text-soft">{showTime(r.askedAt)}</span>{r.note && <p className="prose-text">{r.note}</p>}</li>
+        ))}</ul> : <Empty>Nobody yet.</Empty>}
       </Section>
       <Section title="Asked before the app opened" note="People who requested a trial or early access on the old website. Their 14 days start when they sign up.">
         {a.requests.length ? <ul className="rows">{a.requests.map((r) => (

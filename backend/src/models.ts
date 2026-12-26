@@ -189,6 +189,10 @@ const trialRequest = new Schema({ _id: must, email: must, side: must, kind: one(
 trialRequest.index({ email: 1 });
 export const TrialRequest = model("TrialRequest", trialRequest);
 
+/** Someone who asked what Connora costs, one per email. toldAt is when the owner was emailed about it. */
+const pricingRequest = new Schema({ _id: must, name: must, note: text, askedAt: { type: Date, required: true }, toldAt: { type: Date, default: null } }, options);
+export const PricingRequest = model("PricingRequest", pricingRequest);
+
 /** Remembers when a job that runs by itself last ran. */
 const chore = new Schema({ _id: must, firstAt: when, lastAt: when }, options);
 export const Chore = model("Chore", chore);

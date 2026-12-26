@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { requireAdmin, UserError } from "../core.ts";
 import { together } from "../db.ts";
-import { Account, Charge, Connection, Funding, Interest, Intro, Job, Lead, Like, Message, Notification, Plan, Profile, Project, Proposal, TrialRequest, Wanted } from "../models.ts";
+import { Account, Charge, Connection, Funding, Interest, Intro, Job, Lead, Like, Message, Notification, Plan, PricingRequest, Profile, Project, Proposal, TrialRequest, Wanted } from "../models.ts";
 import { forgetRequests } from "./requests.ts";
 
 /** For people who write in to ask for a copy of their data, or to have it deleted. Only admins can use these. */
@@ -9,7 +9,7 @@ const auth = (name: string) => mongoose.connection.collection<{ _id: string } & 
 
 async function find(email: string) {
   const user = await auth("user").findOne({ email });
-  if (!user && !(await TrialRequest.exists({ email }))) throw new UserError("Nobody uses that email on Connora.");
+  if (!user && !(await TrialRequest.exists({ email })) && !(await PricingRequest.exists({ _id: email }))) throw new UserError("Nobody uses that email on Connora.");
   return user;
 }
 
@@ -17,8 +17,8 @@ export async function exportPerson(me: string, email: string) {
   await requireAdmin(me);
   const user = await find(email);
   const id = user?._id;
-  const requests = await TrialRequest.find({ email }).lean();
-  if (!id) return { email, requests };
+  const [requests, pricingRequest] = await Promise.all([TrialRequest.find({ email }).lean(), PricingRequest.findById(email).lean()]);
+  if (!id) return { email, requests, pricingRequest };
   const [profile, plan, accounts, leads, likes, projects, proposals, jobs, connections, wanted, intros, funding, interests, messages, notifications, charges, logins, sessions] = await Promise.all([
     Profile.findById(id).lean(), Plan.findById(id).lean(), Account.find({ ownerId: id }).lean(), Lead.find({ ownerId: id }).lean(), Like.find({ ownerId: id }).lean(),
     Project.find({ ownerId: id }).lean(), Proposal.find({ freelancerId: id }).lean(), Job.find({ $or: [{ clientId: id }, { freelancerId: id }] }).lean(),
@@ -29,7 +29,7 @@ export async function exportPerson(me: string, email: string) {
     auth("account").find({ userId: id }, { projection: { providerId: 1, accountId: 1, scope: 1, createdAt: 1 } }).toArray(),
     auth("session").find({ userId: id }, { projection: { ipAddress: 1, userAgent: 1, createdAt: 1, expiresAt: 1 } }).toArray(),
   ]);
-  return { email, requests, user, profile, plan, accounts, leads, likes, projects, proposals, jobs, connections, wanted, intros, funding, interests, messages, notifications, charges, logins, sessions };
+  return { email, requests, pricingRequest, user, profile, plan, accounts, leads, likes, projects, proposals, jobs, connections, wanted, intros, funding, interests, messages, notifications, charges, logins, sessions };
 }
 
 /**
@@ -68,6 +68,7 @@ export async function deletePerson(me: string, email: string) {
     for (const name of ["session", "account"]) await auth(name).deleteMany({ userId: id }, { session });
     await auth("user").deleteOne({ _id: id }, { session });
   });
+  await PricingRequest.deleteOne({ _id: email });
   await forgetRequests(email); // last, because deleted files can't be rolled back
   return {};
 }

@@ -1,5 +1,5 @@
 import type { AccountList, LeadList, PlanAnswer } from "@connora/backend/types";
-import { isActive, MONTHLY_PRICE, rupees } from "@connora/shared";
+import { isActive, rupees } from "@connora/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { importAccounts, setLeadStatus } from "@/app/actions";
@@ -37,7 +37,7 @@ async function List({ view }: { view: string }) {
   const working = view === "working";
   const rows = await get<LeadList>(`/leads${query({ view })}`);
   const paused = !isActive((await requireMe()).profile);
-  if (!rows.length) return <Empty>{working ? "Leads you start working on are kept here." : paused ? `New leads stop when the free trial ends. They cost ${rupees(MONTHLY_PRICE)} a month, along with hiring and asking for introductions.` : "You've seen every lead that fits your plan today. Add accounts, or widen your plan to match more."}</Empty>;
+  if (!rows.length) return <Empty>{working ? "Leads you start working on are kept here." : paused ? "New leads stop when the free trial ends. Request pricing to get them again." : "You've seen every lead that fits your plan today. Add accounts, or widen your plan to match more."}</Empty>;
   return (
     <ul className="rows">
       {rows.map((l) => (

@@ -6,7 +6,7 @@ async function join(browser: Browser, name: string, goal: string, options = {}, 
   const page = await (await browser.newContext(options)).newPage();
   await page.goto("/trial");
   await expect(page).toHaveURL(/\/sign-up$/);
-  await expect(page.getByText("₹2,000 per user a month")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Request pricing" })).toBeVisible();
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email").fill(`${name.toLowerCase()}-${run}@example.com`);
   await page.getByLabel("Password").fill("a long password");
@@ -267,9 +267,23 @@ test("Google and LinkedIn are one click away on every login and sign-up form", a
   await expect(page.getByRole("main").getByRole("alert")).toContainText("You cancelled");
 });
 
+test("no price is shown, and anyone can request it", async ({ page }) => {
+  for (const path of ["/", "/sign-up", "/pricing"]) {
+    await page.goto(path);
+    await expect(page.getByText(/2,000|per user|a month/)).toHaveCount(0);
+  }
+  await page.goto("/");
+  await page.getByRole("link", { name: "Request pricing" }).click();
+  await page.waitForURL("/pricing");
+  await page.getByLabel("Your name").fill("Visitor");
+  await page.getByLabel("Email").fill(`visitor-${run}@example.com`);
+  await page.getByRole("button", { name: "Request pricing" }).click();
+  await expect(page.getByText("We've got your request")).toBeVisible();
+});
+
 test("nothing scrolls sideways on a phone", async ({ browser }) => {
   const page = await join(browser, "Maya", "Get work done", { viewport: { width: 375, height: 750 } });
-  for (const path of ["/", "/sign-up", "/app", "/app/introductions", "/app/introductions/connect", "/app/projects", "/app/projects/new",
+  for (const path of ["/", "/sign-up", "/pricing", "/app", "/app/introductions", "/app/introductions/connect", "/app/projects", "/app/projects/new",
     "/app/leads", "/app/leads/plan", "/app/leads?view=accounts", "/app/funding", "/app/money", "/app/settings"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

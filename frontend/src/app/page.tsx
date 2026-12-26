@@ -1,4 +1,3 @@
-import { MONTHLY_PRICE, rupees } from "@connora/shared";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { demos } from "@/components/home-demos";
@@ -82,8 +81,9 @@ export default async function Home() {
           <svg className="big-ring" viewBox="0 0 200 200" aria-hidden="true"><path d="M172.02 83A74 74 0 1 0 172.02 117L136.21 117A40 40 0 1 1 136.21 83Z" /><rect x="136.21" y="83" width="35.81" height="34" /></svg>
           <div className="wrap">
             <h2>{home.closing}</h2>
-            <p>{home.closingText} Then {rupees(MONTHLY_PRICE)} per user a month.</p>
+            <p>{home.closingText}</p>
             <Link href={me ? "/app" : "/sign-up"} className="cta closing-cta">{me ? "Open Connora" : home.trial}</Link>
+            <Link href="/pricing" className="closing-pricing">{home.pricing}</Link>
           </div>
         </section>
       </HomeStage>

@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import express, { type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import type { z } from "zod";
-import { isActive, MONTHLY_PRICE, rupees } from "@connora/shared";
+import { isActive } from "@connora/shared";
 import { createAuth, indexAuth, type Auth } from "./auth.ts";
 import { NotFound, UserError } from "./core.ts";
 import { readAccounts } from "./csv.ts";
@@ -16,6 +16,7 @@ import * as home from "./services/home.ts";
 import * as intros from "./services/intros.ts";
 import * as leads from "./services/leads.ts";
 import * as messages from "./services/messages.ts";
+import * as pricing from "./services/pricing.ts";
 import * as privacy from "./services/privacy.ts";
 import * as profiles from "./services/profiles.ts";
 import * as projects from "./services/projects.ts";
@@ -25,7 +26,7 @@ import * as research from "./services/research.ts";
 let auth: Auth | undefined;
 async function getAuth() {
   await connect();
-  if (!auth) { await indexAuth(); auth = createAuth(); await bringRequests(); }
+  if (!auth) { await indexAuth(); auth = createAuth(); await bringRequests(); await pricing.tellOwner(); }
   return auth;
 }
 
@@ -56,7 +57,7 @@ class SignedOut extends UserError {
 
 class Paused extends UserError {
   override status = 402;
-  constructor() { super(`This is paused on your account. To use it again, Connora costs ${rupees(MONTHLY_PRICE)} a month.`); }
+  constructor() { super("This is paused on your account because your free access has ended. Request pricing to use it again."); }
 }
 
 export function read<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
@@ -77,6 +78,8 @@ app.get("/health", async (_req, res) => { await connect(); res.json({ ok: true }
 // Must come before express.json(): the sign-in handler reads the raw body itself.
 app.all("/api/auth/*splat", async (req, res) => { await toNodeHandler(await getAuth())(req, res); });
 app.use(express.json({ limit: "1mb" }));
+// Open to everyone, so it comes before the check that someone is signed in.
+app.post("/api/pricing-requests", async (req, res) => { await getAuth(); res.json(await pricing.requestPricing(read(inputs.pricingInput, req.body))); });
 
 const api = express.Router();
 api.use(async (req, res, next) => {
