@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/archivo";
+
+/* The brand lives here. Change these values to restyle the whole product. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --color-ink: #111726;
+  --color-soft: #5a6478;
+  --color-line: #e4e8ef;
+  --color-wash: #f3f6f9;
+  --color-tint: #eaf0f4;
+  --color-brand: #215572;
+  --color-brand-deep: #173f56;
+  --color-signup: #1f7fa8; /* only for buttons that lead to an account */
+  --color-signup-deep: #196a8d;
+  --color-amber: #f5c76b;
+  --color-good: #0b6b47;
+  --color-bad: #9b2c2c;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-white font-sans text-base text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold tracking-tight text-balance; }
+  button { @apply cursor-pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+  ::selection { @apply bg-brand text-white; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-[10px] bg-ink px-5 font-medium text-white transition-colors hover:bg-brand disabled:opacity-60; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-white px-5 font-medium text-ink transition-colors hover:border-ink disabled:opacity-60; }
+  .input { @apply block min-h-11 w-full rounded-lg border border-[#8d98aa] bg-white px-3 py-2 text-base text-ink; }
+  .panel { @apply rounded-xl bg-wash p-5 sm:p-6; }
+  .rows { @apply divide-y divide-line border-y border-line; }
+  .link { @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
+  .prose-text { @apply max-w-[68ch] whitespace-pre-wrap wrap-anywhere; }
+}
+
+/* ---------- themes: each section of the home page, and the header above it, share one ---------- */
+[data-theme] { --bg: #fff; --fg: var(--color-ink); --text: #3a4356; --mark: var(--color-brand); --rule: var(--color-line); background: var(--bg); color: var(--text); }
+[data-theme="ink"] { --bg: var(--color-ink); --fg: #fff; --text: #c6cfdd; --mark: #fff; --rule: #2b3449; }
+[data-theme="ink"] :focus-visible { outline-color: #fff; }
+header[data-theme] { transition: background-color .35s ease, border-color .35s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
